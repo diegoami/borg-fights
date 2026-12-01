@@ -18,4 +18,4 @@ The checkpoint rows contain the original Cemetery URL and full save hash, the re
 python3 tools/query_db.py build/fights.sqlite queries/checkpoints.sql
 ```
 
-These five selected starts have zero ordinary frequency weight. The next checkpoint task needs a pre-contact native save with associated serialized Borg memory or a deterministic prefix, plus the original trace window through the decisive action. The prior Mage reload is separately recorded as diverged. [Checkpoint capture task](../tasks/04-checkpoints.md)
+These five selected starts have zero ordinary frequency weight. The local [rolling checkpoint pilot](checkpoint-prefix.md) adds later wins and ordinary escapes, with deterministic prefix verification and a separate native reload probe. The prior Mage reload is separately recorded as diverged. [Checkpoint capture task](../tasks/04-checkpoints.md)

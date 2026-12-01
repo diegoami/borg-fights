@@ -17,6 +17,7 @@ KILL = re.compile(r"^(?:You have (?:slain|killed|destroyed) (.+?)|(.+?) (?:dies|
 LEVEL_EXIT = re.compile(r"^You (?:enter a maze of (?:up|down) staircases|feel yourself yanked (?:upwards|downwards))")
 ATTACK = re.compile(r"^# Performing attack type ([1-9]\d*)\b")
 TRACE_VERSIONS = {"borg-reborn-rs/core-trace@1", "borg-reborn-rs/core-trace@2"}
+ANONYMOUS_MONSTERS = {"it", "something"}
 
 
 @dataclass(frozen=True)
@@ -181,6 +182,23 @@ def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exi
             previous_visit, previous_turn = state.visit, message.turn
     if episode:
         yield episode, None
+
+
+def ordinary_outcome(episode, terminal):
+    """Return the published exchange outcome, its evidence, and named participants."""
+    names = {name for _, name, _ in episode if name}
+    has_unknown = bool(names & ANONYMOUS_MONSTERS)
+    participants = sorted(names - ANONYMOUS_MONSTERS)
+    if has_unknown:
+        participants.append(None)
+    killed = {name for kind, name, _ in episode if kind == "kill"}
+    if terminal and terminal[0] == "death":
+        return "dead", terminal[1], participants
+    if not has_unknown and len(names) == 1 and killed == names and episode[-1][0] == "kill":
+        return "won", episode[-1][2], participants
+    if terminal:
+        return "escaped", terminal[1], participants
+    return "unresolved", None, participants
 
 
 def trace_state(row):
