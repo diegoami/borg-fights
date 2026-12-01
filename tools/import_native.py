@@ -84,24 +84,45 @@ def extract_pilot(evidence, scratch, cells):
     for shard in range(3):
         artifact_id = f"pilot-raw-{shard}"
         with tarfile.open(evidence.get(artifact_id), "r|gz") as archive:
-            for item in archive:
-                member = item.name.removeprefix("./")
-                if member not in wanted:
-                    continue
-                if not item.isfile() or member in extracted:
-                    raise ValueError(f"invalid or duplicate pilot member {member}")
-                path = member_path(scratch, member)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with archive.extractfile(item) as source, path.open("wb") as target:
-                    while chunk := source.read(1024 * 1024):
-                        target.write(chunk)
-                extracted[member] = (artifact_id, path)
+            extract_native_members(archive, scratch, wanted, artifact_id, extracted)
     if missing := wanted - extracted.keys():
         raise ValueError(f"pilot archive members missing: {sorted(missing)}")
     return extracted
 
 
-def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn, expanded=False):
+def extract_native_members(archive, scratch, wanted, artifact_id, extracted):
+    for item in archive:
+        member = item.name.removeprefix("./")
+        if member not in wanted:
+            continue
+        if not item.isfile() or member in extracted:
+            raise ValueError(f"invalid or duplicate pilot member {member}")
+        path = member_path(scratch, member)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with archive.extractfile(item) as source, path.open("wb") as target:
+            while chunk := source.read(1024 * 1024):
+                target.write(chunk)
+        extracted[member] = (artifact_id, path)
+
+
+def read_native_trace(path, states, keys, run_id, forced=None):
+    traces = {}
+    reviewed = {}
+    trace_count = 0
+    for trace in trace_rows(path, states, keys, forced):
+        trace_count += 1
+        if trace[1]["think"] != trace_count:
+            raise ValueError(f"{run_id}: gap in native core trace")
+        if trace[2] is not None and trace[1]["depth"] > 0:
+            # A nested think may report the same queued input. Suppress ambiguous joins.
+            traces[trace[2]] = None if trace[2] in traces else trace
+        if forced and trace[1]["think"] in forced:
+            reviewed[trace[1]["think"]] = trace
+    return {frame: trace for frame, trace in traces.items() if trace is not None}, reviewed, trace_count
+
+
+def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn, expanded=False,
+                 *, delayed_recall=False):
     source_id = sources["messages"][0]
 
     def report_unconfirmed_exit(message, depth, next_depth):
@@ -113,8 +134,8 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
 
     starts = sorted(traces)
     waits = list(completed_recall_waits(messages)) if expanded else []
-    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn,
-                                               report_unconfirmed_exit, expanded=expanded):
+    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn, report_unconfirmed_exit,
+                                               expanded=expanded, delayed_recall=delayed_recall):
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
@@ -165,18 +186,20 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
                        charged_turn=charged.turn, arrival_turn=arrived.turn)
 
 
-def add_depth_exposure(connection, run_id, states, expected_turns):
+def add_depth_exposure(connection, run_id, states, expected_turns=None):
     elapsed = Counter({state.depth: 0 for state in states[1:] if state.depth > 0})
     for previous, current in zip(states[1:], states[2:]):
         if previous.depth > 0:
             elapsed[previous.depth] += max(0, current.turn - previous.turn)
-    if sum(elapsed.values()) != expected_turns:
+    observed_turns = sum(elapsed.values())
+    if expected_turns is not None and observed_turns != expected_turns:
         raise ValueError(f"{run_id}: per-depth turns differ from the Zoo dungeon-turn receipt")
     connection.executemany("INSERT INTO ordinary_depth_exposure VALUES (?, ?, ?)",
                            ((run_id, depth, ticks) for depth, ticks in sorted(elapsed.items())))
+    return observed_turns
 
 
-def register_ordinary_starts(connection):
+def register_ordinary_starts(connection, core=PILOT_CORE):
     path = ROOT / "evidence/ordinary-roster.json"
     roster = json.loads(path.read_text())
     starts = roster["starts"]
@@ -187,7 +210,7 @@ def register_ordinary_starts(connection):
         SELECT seed, race, character_class, run_id, core_commit
         FROM run WHERE classification = 'ordinary_pilot' AND arm = 'ship'
     """):
-        if revision != PILOT_CORE or seed in indexed:
+        if revision != core or seed in indexed:
             raise ValueError(f"{run_id}: wrong specimen or repeated ordinary birth")
         indexed[seed] = race, cls, run_id
     expected = {start["seed"] for start in starts[:18]}
@@ -225,22 +248,7 @@ def import_pilot(connection, evidence, scratch, references, expanded_ordinary):
         messages = list(message_rows(sources["messages"][1]))
         reference = references["fang"].get(arm) if seed == FANG_SEED else None
         forced = {item["think"]: item["key_start"] for item in reference["decisions"]} if reference else None
-        traces = {}
-        reviewed = {}
-        trace_count = 0
-        for trace in trace_rows(sources["trace"][1], states, keys, forced):
-            trace_count += 1
-            if trace[1]["think"] != trace_count:
-                raise ValueError(f"{run_id}: gap in birth-to-cap core trace")
-            if trace[2] is not None and trace[1]["depth"] > 0:
-                # A nested think may report the same queued input. Suppress ambiguous joins.
-                if trace[2] in traces:
-                    traces[trace[2]] = None
-                else:
-                    traces[trace[2]] = trace
-            if forced and trace[1]["think"] in forced:
-                reviewed[trace[1]["think"]] = trace
-        traces = {frame: trace for frame, trace in traces.items() if trace is not None}
+        traces, reviewed, trace_count = read_native_trace(sources["trace"][1], states, keys, run_id, forced)
         insert(connection, "run", run_id=run_id, cohort="ordinary_birth", arm=arm,
                receipt_url=evidence.items["pilot-cells"]["original_url"] + f"#L{line}",
                core_commit=PILOT_CORE, engine_commit=receipt["engine_upstream"],

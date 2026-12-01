@@ -1,6 +1,6 @@
 # Grow the ordinary fight library from 18 to 90 to 360 starts
 
-The [ordinary coverage baseline](../docs/ordinary-cohort.md) includes the pinned roster through start 360, the corrected historical 18-start index, and the evidence gap for the larger tiers and the replacement Zoo pilot.
+The [ordinary coverage baseline](../docs/ordinary-cohort.md) includes the pinned roster through start 360 and the corrected historical index. The [Zoo #917 build](../docs/zoo917.md) qualifies the replacement 18-start cohort at 122ca211. The next 72 and 270 starts still lack matching evidence.
 
 Use the zoo classes-1800-200k suite. The first 18 starts validate reconstruction. Add starts 19–90 and 91–360 without counting a birth twice. Keep all shipped encounters, including routine fights and unresolved encounters.
 

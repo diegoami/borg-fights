@@ -26,6 +26,7 @@ ENGINE_HITS = {2, 3, 85, 141, 142, 143, 144, 145}
 MONSTER_ATTACKS = {*range(34, 53), *range(92, 125), 138, 139, 140}
 TRACE_VERSIONS = {"borg-reborn-rs/core-trace@1", "borg-reborn-rs/core-trace@2"}
 ANONYMOUS_MONSTERS = {"it", "something"}
+RECALL_ARRIVALS = {"You feel yourself yanked upwards!", "You feel yourself yanked downwards!"}
 
 
 @dataclass(frozen=True)
@@ -163,7 +164,26 @@ def contact(message, expanded=False):
     return None, None
 
 
-def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None, *, expanded=False):
+def recall_destination_frame(message, states):
+    """Both Recall destinations commit by the next engine tick."""
+    frame = message.frame
+    if not 0 < frame < len(states) or message.text not in RECALL_ARRIVALS:
+        return None
+    depth = states[frame].depth
+    upward = message.text == "You feel yourself yanked upwards!"
+    for following in range(frame + 1, len(states)):
+        state = states[following]
+        if state.turn > message.turn + 1:
+            break
+        if state.depth != depth:
+            if state.turn >= message.turn and ((upward and state.depth == 0) or (not upward and depth == 0)):
+                return following
+            break
+    return None
+
+
+def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None, *, expanded=False,
+                      delayed_recall=False):
     """Group observed dungeon exchanges within one visit and a 30-tick contact gap."""
     episode = []
     previous_visit = None
@@ -206,7 +226,10 @@ def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exi
                 episode = []
             continue
         if episode and LEVEL_EXIT.match(message.text):
-            next_depth = states[frame + 1].depth if frame + 1 < len(states) else None
+            following = frame + 1
+            if delayed_recall and message.text in RECALL_ARRIVALS:
+                following = recall_destination_frame(message, states)
+            next_depth = states[following].depth if following is not None and following < len(states) else None
             if next_depth is not None and next_depth != state.depth:
                 yield episode, ("escape", message)
                 episode = []
@@ -242,20 +265,28 @@ def ordinary_outcome(episode, terminal):
     return "unresolved", None, participants
 
 
-def completed_recall_waits(messages):
-    """Yield countdowns bracketed by native charge and arrival messages."""
+def recall_waits(messages):
+    """Yield native charges with their observed arrival or cancellation, if retained."""
     charged = None
     for message in messages:
         if message.borg:
             continue
         if message.text == "The air about you becomes charged...":
-            charged = message
-        elif message.text == "A tension leaves the air around you...":
-            charged = None
-        elif message.text in {"You feel yourself yanked upwards!", "You feel yourself yanked downwards!"}:
             if charged is not None:
-                yield charged, message
+                yield charged, None
+            charged = message
+        elif charged is not None and (message.text in RECALL_ARRIVALS
+                                      or message.text == "A tension leaves the air around you..."):
+            yield charged, message
             charged = None
+    if charged is not None:
+        yield charged, None
+
+
+def completed_recall_waits(messages):
+    for charged, resolved in recall_waits(messages):
+        if resolved is not None and resolved.text in RECALL_ARRIVALS:
+            yield charged, resolved
 
 
 def trace_state(row):
