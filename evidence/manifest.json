@@ -14,52 +14,57 @@
     {
       "id": "pilot-raw-0",
       "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-0.tgz",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-0.tgz",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-0.tgz",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505652870",
       "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
       "sha256": "579d5b555faa16a4009a9de0649fbbe9cbaf2ec5079987819b53116c3e32e466",
       "bytes": 101715121,
-      "completeness": "original full pilot shard (inner tgz)"
+      "completeness": "original full pilot shard (inner tgz)",
+      "mirror": true
     },
     {
       "id": "pilot-raw-1",
       "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-1.tgz",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-1.tgz",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-1.tgz",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505527165",
       "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
       "sha256": "1115e6415d44ea2ad55268813f16719a2d7a0151d64839233e90ae6a17e0faf5",
       "bytes": 86286952,
-      "completeness": "original full pilot shard (inner tgz)"
+      "completeness": "original full pilot shard (inner tgz)",
+      "mirror": true
     },
     {
       "id": "pilot-raw-2",
       "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-2.tgz",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-2.tgz",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-2.tgz",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505606382",
       "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
       "sha256": "77271b0f176d841e6c8773fe3ed0481bdf4d19663849aeefaebbbfbd67e618f0",
       "bytes": 93540011,
-      "completeness": "original full pilot shard (inner tgz)"
+      "completeness": "original full pilot shard (inner tgz)",
+      "mirror": true
     },
     {
       "id": "advanced-0",
       "file": "hopeless-904-advanced-0.zip",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/hopeless-904-advanced-0.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/hopeless-904-advanced-0.zip",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476/artifacts/15508564579",
       "revision": "a1bc5e57855a278e0681fc7eed3f20be1f99ffab",
       "sha256": "d2e38a4e8e4d5da3aaf09c9cceda24a66a19bf8be783e61b4ecceed8462dbe7e",
       "bytes": 29706216,
-      "completeness": "original selected-save workflow artifact ZIP"
+      "completeness": "original selected-save workflow artifact ZIP",
+      "mirror": true
     },
     {
       "id": "advanced-1",
       "file": "hopeless-904-advanced-1.zip",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/hopeless-904-advanced-1.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/hopeless-904-advanced-1.zip",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476/artifacts/15511242731",
       "revision": "a1bc5e57855a278e0681fc7eed3f20be1f99ffab",
       "sha256": "8c6d7e601d58c2a8fc3f78892030afe10105cc2505211cd04a1f8ed745d45d5c",
       "bytes": 17454597,
-      "completeness": "original selected-save workflow artifact ZIP"
+      "completeness": "original selected-save workflow artifact ZIP",
+      "mirror": true
     },
     {
       "id": "advanced-cohort",
@@ -214,12 +219,13 @@
     {
       "id": "smoke-replay",
       "file": "smoke-8540f96-replays.tgz",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/smoke-8540f96-replays.tgz",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/smoke-8540f96-replays.tgz",
       "original_url": "https://github.com/diegoami/borg-reborn-rs/commit/8540f96ad668c695ffa24bfa430736c9bb83bcef",
       "revision": "8540f96ad668c695ffa24bfa430736c9bb83bcef",
       "sha256": "078f13ba428a4dda4045881e7ac8af45d7789e66023d968b40f3e1cb573707a2",
       "bytes": 407390,
-      "completeness": "both same-build settings; historical key/message/state parity"
+      "completeness": "both same-build settings; historical key/message/state parity",
+      "mirror": true
     },
     {
       "id": "mage-constructed-results",
@@ -264,12 +270,13 @@
     {
       "id": "advanced-local",
       "file": "advanced-9f319641-local-prefixes.tgz",
-      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/advanced-9f319641-local-prefixes.tgz",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/fff769c39d5372cfadbd738ea732dcd619f895ae/advanced-9f319641-local-prefixes.tgz",
       "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476",
       "revision": "9f319641a3a65dd09c625206d629c5814b7e5ab1",
       "sha256": "ac1cb310a6d93b4574a9cf09e851128c4ad16f77839a4afba5f49a81fac9fe98",
       "bytes": 147382,
-      "completeness": "local 1,000-game-tick reconstruction prefixes"
+      "completeness": "local 1,000-game-tick reconstruction prefixes",
+      "mirror": true
     }
   ]
 }

@@ -30,6 +30,6 @@ Run the original empty build with `python3 tools/build_db.py build/empty.sqlite`
 - [Three reference encounters](docs/reference-fights.md) documents Fang, the kobold smoke regression, and the original DL12 Mage death.
 - [Coverage and evidence mapping](docs/coverage.md) defines the ordinary encounter boundaries and documents evidence gaps.
 - [Five late-game saves](docs/checkpoints.md) records the native load and reconstruction checks.
-- [Versioned SQLite and evidence assets](https://github.com/diegoami/borg-fights/releases/tag/fight-library-v0.1.0) retains the large files. Zoo and Cemetery own the original records.
+- [Versioned SQLite and evidence assets](https://github.com/diegoami/borg-fights/releases/tag/fight-library-v0.1.0) links to the versioned Git LFS evidence snapshot. Zoo and Cemetery own the original records.
 
 The [tasks](tasks/) track later cohort expansion, checkpoint capture, and rule evaluation.

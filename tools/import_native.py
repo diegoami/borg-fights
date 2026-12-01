@@ -1,6 +1,5 @@
 """Build the first library from the pinned zoo, smoke and Cemetery sources."""
 from collections import Counter
-from itertools import takewhile
 import json
 from pathlib import Path
 import re
@@ -424,10 +423,18 @@ def import_constructed_mage(connection, evidence):
 
 
 def opening_prefix(path, role, horizon):
+    prefix = []
     with open_text(path) as stream:
-        return list(takewhile(lambda line: (json.loads(line)["turn"] if role == "trace"
-                                            else int(line.split(maxsplit=2)[role == "messages"])) < horizon,
-                               stream))
+        for line in stream:
+            if role == "trace":
+                turn = json.loads(line)["turn"]
+            else:
+                turn_column = 1 if role == "messages" else 0
+                turn = int(line.split(maxsplit=2)[turn_column])
+            if turn >= horizon:
+                break
+            prefix.append(line)
+    return prefix
 
 
 def check_advanced_prefix(evidence, archive, scratch, name, case, hosted):
@@ -457,14 +464,18 @@ def import_advanced(connection, evidence, scratch):
     expected = {case["id"]: case for case in cohort["cases"]}
     reviewed = set()
     with tarfile.open(evidence.get("advanced-local")) as local_archive:
+        build_path = extract_member(local_archive, "BUILD_ID", scratch / "local")
+        local_build = evidence.source("advanced-local", "BUILD_ID", build_path)
+        if f"git_rev={cohort['source']}\n" not in build_path.read_text():
+            raise ValueError("the local checkpoint replay build differs from the Zoo source pin")
         import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, cohort_path,
-                                 expected, reviewed, local_archive)
+                                 expected, reviewed, local_archive, local_build)
     if reviewed != expected.keys():
         raise ValueError(f"selected saves missing: {sorted(expected.keys() - reviewed)}")
 
 
 def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, cohort_path,
-                             expected, reviewed, local_archive):
+                             expected, reviewed, local_archive, local_build):
     for shard in range(2):
         artifact_id = f"advanced-{shard}"
         with zipfile.ZipFile(evidence.get(artifact_id)) as archive:
@@ -508,7 +519,9 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
                        start_save_sha256=case["save_sha256"], character_class=case["class"], race=case["race"],
                        trace_complete=1, completeness="selected_save_to_cap", terminal_turn=summary["game_turns"],
                        terminal_outcome="alive_at_cap", classification="selected_save_inventory")
-                add_sources(connection, run_id, {**sources, **local_sources, "cohort": (cohort_id, cohort_path)})
+                add_sources(connection, run_id, {
+                    **sources, **local_sources, "cohort": (cohort_id, cohort_path), "local_build": local_build,
+                })
                 insert(connection, "checkpoint", run_id=run_id, think=0, engine_turn=case["turn"],
                        save_sha256=case["save_sha256"], save_url=item["url"], save_member=sources["save"][0].split(":", 1)[1],
                        original_source_url=f"https://github.com/diegoami/borg-cemetery/blob/{case['cemetery']}/{case['file']}",

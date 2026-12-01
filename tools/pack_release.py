@@ -19,7 +19,7 @@ def pack(database, cache, output):
             raise ValueError("expected a validated three-case pilot database")
     manifest = ROOT / "evidence/manifest.json"
     archived = [item for item in json.loads(manifest.read_text())["artifacts"]
-                if item["url"].startswith("https://github.com/diegoami/borg-fights/releases/download/")]
+                if item.get("mirror")]
     for item in archived:
         Evidence.verify(cache / item["file"], item)
 
