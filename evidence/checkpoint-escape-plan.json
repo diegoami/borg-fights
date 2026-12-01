@@ -1,0 +1,16 @@
+{
+  "schema": "borg-fights/checkpoint-plan@1",
+  "core_commit": "9f319641a3a65dd09c625206d629c5814b7e5ab1",
+  "engine_upstream": "c14fa18b0c94c29904ce834f243a5d2af1152935",
+  "cemetery_tools_commit": "c102319ddbf6f2d777db4d4ad5d258b45d5deae2",
+  "cadence": 100,
+  "max_pre_contact_ticks": 300,
+  "allow_earlier_visit": true,
+  "outcomes": ["escaped"],
+  "selection": "Prospective supplement on independent ordinary births after the original plan had no eligible escape. Select the first message-defined escape per run with a corroborated rolling snapshot strictly before contact and at most 300 engine ticks back. Allow earlier visits, including town, and label them explicitly. A deterministic prefix must span the level entry when the snapshot precedes the visit. Keep original empty strata.",
+  "runs": [
+    {"id": "entry-druid", "cohort": "ordinary_birth", "seed": 1081932283, "race_idx": 0, "class_idx": 2, "stop_turn": 24000},
+    {"id": "entry-priest", "cohort": "ordinary_birth", "seed": 715959297, "race_idx": 0, "class_idx": 3, "stop_turn": 24000},
+    {"id": "entry-paladin", "cohort": "ordinary_birth", "seed": 1014921445, "race_idx": 0, "class_idx": 5, "stop_turn": 24000}
+  ]
+}
