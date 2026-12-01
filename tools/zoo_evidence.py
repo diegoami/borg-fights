@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import json
 import re
 
-from evidence import open_text
+from evidence import evidence_record, open_text
 
 DEPTH = re.compile(r"^\d+ (\S+) d(\d+)/\d+ hp\S+ sp\S+ f\S+ au\S+ xp\S+ lv(\d+)")
 TARGET = re.compile(r"^# (?:Targeting (.+?) who has |Facing (.+?) at \()")
@@ -51,7 +51,13 @@ def message_rows(path):
 def json_rows(path):
     with open_text(path) as stream:
         for line, raw in enumerate(stream, 1):
-            yield line, json.loads(raw)
+            try:
+                row = json.loads(raw)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"{path}:{line}: {error.msg}") from error
+            if not isinstance(row, dict):
+                raise ValueError(f"{path}:{line}: expected a JSON object")
+            yield line, row
 
 
 def state_rows(path):
@@ -92,14 +98,16 @@ def trace_rows(path, states=None, keys=None, forced=None):
             frames_by_start[turn, states[frame].depth, key].append(frame)
     previous = 0
     for line, row in json_rows(path):
-        if row["think"] <= previous or row["schema"] not in TRACE_VERSIONS:
-            raise ValueError(f"{path}:{line}: unexpected trace sequence or version")
-        previous = row["think"]
+        with evidence_record(f"{path}:{line}"):
+            think, schema, turn, depth = (row[field] for field in ("think", "schema", "turn", "depth"))
+            if think <= previous or schema not in TRACE_VERSIONS:
+                raise ValueError(f"{path}:{line}: unexpected trace sequence or version")
+            queue = [key for key in row["keys"] if key != 57344]
+        previous = think
         start, end = None, None
-        queue = [key for key in row["keys"] if key != 57344]
         if keys and queue:
             matches = []
-            for frame in frames_by_start[row["turn"], row["depth"], queue[0]]:
+            for frame in frames_by_start[turn, depth, queue[0]]:
                 current = frame
                 for index, key in enumerate(queue):
                     while current < len(keys) and keys[current][1] == 57344:
@@ -111,8 +119,8 @@ def trace_rows(path, states=None, keys=None, forced=None):
                     if index == len(queue) - 1:
                         matches.append((frame, current))
                     current += 1
-            if row["think"] in forced:
-                target = forced[row["think"]]
+            if think in forced:
+                target = forced[think]
                 matches = [pair for pair in matches if pair[0] == target]
                 if not matches:
                     raise ValueError(f"{path}:{line}: reviewed queue span does not match keys")
@@ -136,7 +144,7 @@ def contact(message):
     return None, None
 
 
-def ordinary_episodes(messages, states, reserved, terminal_turn):
+def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None):
     """Group observed dungeon exchanges within one visit and a 30-tick contact gap."""
     episode = []
     previous_visit = None
@@ -154,13 +162,18 @@ def ordinary_episodes(messages, states, reserved, terminal_turn):
             episode = []
         if not state.depth:
             continue
-        if episode and (LEVEL_EXIT.match(message.text) or message.text == "You die."):
-            if message.text == "You die." and message.turn == terminal_turn:
+        if episode and message.text == "You die.":
+            if message.turn == terminal_turn:
                 yield episode, ("death", message)
                 episode = []
-            elif frame + 1 < len(states) and states[frame + 1].depth != state.depth:
+            continue
+        if episode and LEVEL_EXIT.match(message.text):
+            next_depth = states[frame + 1].depth if frame + 1 < len(states) else None
+            if next_depth is not None and next_depth != state.depth:
                 yield episode, ("escape", message)
                 episode = []
+            elif unconfirmed_exit is not None:
+                unconfirmed_exit(message, state.depth, next_depth)
             continue
         kind, name = contact(message)
         if kind:
@@ -176,17 +189,19 @@ def trace_state(row):
     return {key: row[key] for key in fields if key in row}
 
 
-def rankings(row):
+def rankings(row, location="core trace"):
     invocations = row.get("attacks")
-    if invocations is None:
-        return None, None
-    if invocations and invocations[-1]["winner"] is not None:
+    if not invocations:
+        return invocations, None
+    with evidence_record(location):
         last = invocations[-1]
-        winner = next(candidate["attack_name"] for candidate in last["candidates"]
-                      if candidate["attack_id"] == last["winner"])
-    else:
-        winner = None
-    return invocations, winner
+        winner_id = last["winner"]
+        if winner_id is None:
+            return invocations, None
+        for candidate in last["candidates"]:
+            if candidate["attack_id"] == winner_id:
+                return invocations, candidate["attack_name"]
+        raise ValueError(f"{location}: winning attack {winner_id!r} is missing from its candidates")
 
 
 def decision_for_frame(frame, starts):

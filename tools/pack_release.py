@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 
+from build_db import validate
 from evidence import Evidence, digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def pack(database, cache, output):
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
         if (db.execute("PRAGMA integrity_check").fetchone() != ("ok",)
-                or db.execute("PRAGMA foreign_key_check").fetchone()
                 or db.execute("SELECT count(DISTINCT reference_case) FROM fight").fetchone() != (3,)):
             raise ValueError("expected a validated three-case pilot database")
+        validate(db)
     manifest = ROOT / "evidence/manifest.json"
     archived = [item for item in json.loads(manifest.read_text())["artifacts"]
                 if item.get("mirror")]

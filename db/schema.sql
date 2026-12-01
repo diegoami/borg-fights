@@ -114,6 +114,8 @@ CREATE TABLE decision (
     source_location TEXT,
     attack_winner TEXT,
     queued_keys TEXT,
+    -- Reviewed fights use an annotated action label. Ordinary indexed fights
+    -- use engine action or kill message text. See event for the observed effect.
     executed_action TEXT,
     reply TEXT,
     resource_change TEXT CHECK (resource_change IS NULL OR json_valid(resource_change)),

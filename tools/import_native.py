@@ -1,12 +1,13 @@
 """Build the first library from the pinned zoo, smoke and Cemetery sources."""
 from collections import Counter
 import json
+import logging
 from pathlib import Path
 import re
 import tarfile
 import zipfile
 
-from evidence import Evidence, open_text
+from evidence import Evidence, evidence_record, open_text
 from zoo_evidence import (
     Message, decision_for_frame, json_rows, key_rows,
     message_rows, ordinary_episodes, rankings, state_rows, trace_rows,
@@ -14,6 +15,7 @@ from zoo_evidence import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGGER = logging.getLogger(__name__)
 PILOT_CORE = "69f1288393571305be3bc66529956a30463ca151"
 FANG_FRAME = 19214
 ANONYMOUS_MONSTERS = {'it', 'something'}
@@ -44,14 +46,16 @@ def add_sources(connection, run_id, sources):
 
 def add_decision(connection, fight_id, source_id, trace, **extra):
     line, row, start, end = trace
-    invocations, winner = rankings(row)
-    insert(connection, "decision", fight_id=fight_id, think=row["think"],
-           engine_turn=row["turn"], hp=row["hp"], sp=row["sp"], borg_turn=row["borg_turn"],
-           trace_schema=row["schema"], trace_state=encode(trace_state(row)),
-           root_check=row["check"], source_location=row["check_source"], attack_winner=winner,
-           attack_rankings=encode(invocations), queued_keys=encode(row["keys"]),
-           source_id=source_id, source_line=line, key_start_frame=start, key_end_frame=end,
-           evidence_ref=f"{source_id} line {line}", **extra)
+    location = f"{source_id} line {line}"
+    invocations, winner = rankings(row, location)
+    with evidence_record(location):
+        insert(connection, "decision", fight_id=fight_id, think=row["think"],
+               engine_turn=row["turn"], hp=row["hp"], sp=row["sp"], borg_turn=row["borg_turn"],
+               trace_schema=row["schema"], trace_state=encode(trace_state(row)),
+               root_check=row["check"], source_location=row["check_source"], attack_winner=winner,
+               attack_rankings=encode(invocations), queued_keys=encode(row["keys"]),
+               source_id=source_id, source_line=line, key_start_frame=start, key_end_frame=end,
+               evidence_ref=location, **extra)
 
 
 def add_event(connection, fight_id, source_id, message, kind, think=None):
@@ -99,8 +103,18 @@ def extract_pilot(evidence, scratch, cells):
 
 
 def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn):
+    source_id = sources["messages"][0]
+
+    def report_unconfirmed_exit(message, depth, next_depth):
+        LOGGER.warning(
+            "%s: %s line %d, turn %d, frame %d: unconfirmed level exit (depth %d, next depth %s): %s",
+            run_id, source_id, message.line, message.turn, message.frame, depth,
+            next_depth if next_depth is not None else "unavailable", message.text,
+        )
+
     starts = sorted(traces)
-    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn):
+    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn,
+                                               report_unconfirmed_exit):
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
@@ -124,7 +138,6 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
         ]
         first_think = encounter_traces[0][1]["think"] if encounter_traces else None
         last_think = encounter_traces[-1][1]["think"] if encounter_traces else None
-        source_id = sources["messages"][0]
         fight_id = f"{run_id}/v{state.visit}/k{first.frame}"
         escape = None
         if outcome == "escaped":
@@ -221,21 +234,39 @@ def import_pilot(connection, evidence, scratch, references):
 
 
 def reviewed_message(messages, line, text):
+    if not isinstance(line, int) or not 1 <= line <= len(messages):
+        raise ValueError(f"reviewed message line {line!r} is outside the {len(messages)} retained lines")
     message = messages[line - 1]
     if message.line != line or text not in message.text:
         raise ValueError(f"reviewed message {line} differs: expected {text!r}, got {message.text!r}")
     return message
 
 
+def reviewed_state(states, frame, source):
+    if not isinstance(frame, int) or not 0 < frame < len(states):
+        raise ValueError(f"{source}: reviewed state frame {frame!r} is missing")
+    return states[frame]
+
+
+def reviewed_trace(traces, think, source):
+    if think not in traces:
+        raise ValueError(f"{source}: reviewed think {think} is missing")
+    return traces[think]
+
+
 def add_fang(connection, run_id, sources, states, messages, reviewed, reference):
     first = reviewed_message(messages, *reference["contact"])
     terminal = reviewed_message(messages, *reference["terminal"])
     end = reviewed_message(messages, *reference.get("follow_up", reference["terminal"]))
-    state = states[first.frame]
-    after_exit = states[end.frame + 1]
+    state_id = sources["state"][0]
+    trace_id = sources["trace"][0]
+    state = reviewed_state(states, first.frame, state_id)
+    after_exit = reviewed_state(states, end.frame + 1, state_id)
     if state.depth != 1 or after_exit.depth != 0:
         raise ValueError(f"{run_id}: reviewed arrival differs from per-key engine state")
     items = reference["decisions"]
+    if not items:
+        raise ValueError(f"{run_id}: reviewed Fang decisions are empty")
     fight_id = f"{run_id}/v{state.visit}/t{items[0]['think']}"
     message_id = sources["messages"][0]
     insert(connection, "fight", fight_id=fight_id, run_id=run_id, level_visit=state.visit,
@@ -252,17 +283,17 @@ def add_fang(connection, run_id, sources, states, messages, reviewed, reference)
         reply = [msg.text for kind, msg in observed if kind == "reply"]
         action = item.get("action")
         if "movement" in item:
-            before, after = (states[index] for index in item["movement"])
+            before, after = (reviewed_state(states, index, state_id) for index in item["movement"])
             if before.grid == after.grid or before.depth != after.depth:
                 raise ValueError(f"{fight_id}: reviewed movement does not match state log")
-        add_decision(connection, fight_id, sources["trace"][0], reviewed[think],
+        add_decision(connection, fight_id, trace_id, reviewed_trace(reviewed, think, trace_id),
                      pre_action_state=encode(item.get("pre_action")), inner_branch=item.get("branch"),
                      executed_action=action, reply="\n".join(reply) if reply else None,
                      resource_change=encode(item.get("cost")))
         for kind, msg in observed:
             add_event(connection, fight_id, message_id, msg, kind, think)
         if "movement" in item:
-            add_state_event(connection, fight_id, sources["state"][0], item["movement"][1], after, think)
+            add_state_event(connection, fight_id, state_id, item["movement"][1], after, think)
     return range(first.frame, end.frame + 1)
 
 
@@ -283,8 +314,21 @@ def extract_member(archive, member, scratch):
     """Read only explicitly named regular evidence members."""
     path = member_path(scratch, member)
     path.parent.mkdir(parents=True, exist_ok=True)
-    opener = archive.open if isinstance(archive, zipfile.ZipFile) else archive.extractfile
-    with opener(member) as source, path.open("wb") as target:
+    if isinstance(archive, zipfile.ZipFile):
+        archive_name = archive.filename
+        with evidence_record(f"{archive_name}:{member}"):
+            entry = archive.getinfo(member)
+        if entry.is_dir():
+            raise ValueError(f"{archive_name}:{member}: expected a file")
+        stream = archive.open(entry)
+    else:
+        archive_name = archive.name
+        with evidence_record(f"{archive_name}:{member}"):
+            entry = archive.getmember(member)
+        if not entry.isfile():
+            raise ValueError(f"{archive_name}:{member}: expected a regular file")
+        stream = archive.extractfile(entry)
+    with stream as source, path.open("wb") as target:
         while chunk := source.read(1024 * 1024):
             target.write(chunk)
     return path
@@ -292,12 +336,16 @@ def extract_member(archive, member, scratch):
 
 def add_reference(connection, run_id, case, sources, traces, messages, items, outcome, terminal,
                   depth, level, first, participants, level_visit=None):
+    if not items:
+        raise ValueError(f"{run_id}: reviewed {case} decisions are empty")
     first_think, last_think = items[0]["think"], items[-1]["think"]
     fight_id = f"{run_id}/t{first_think}"
     source_id = sources["messages"][0]
+    trace_id = sources["trace"][0]
+    first_trace = reviewed_trace(traces, first_think, trace_id)
     insert(connection, "fight", fight_id=fight_id, run_id=run_id, level_visit=level_visit,
            first_frame=first.frame, last_frame=terminal.frame, first_think=first_think, last_think=last_think,
-           first_engine_turn=traces[first_think][1]["turn"], outcome_turn=terminal.turn,
+           first_engine_turn=first_trace[1]["turn"], outcome_turn=terminal.turn,
            depth=depth, character_level=level, outcome=outcome, reference_case=case, boundary="reviewed",
            participants=encode(participants), evidence_ref=f"{source_id} lines {first.line}-{terminal.line}")
     if not any(first.line == line for item in items for _, line, _ in item["events"]):
@@ -306,7 +354,7 @@ def add_reference(connection, run_id, case, sources, traces, messages, items, ou
         observed = [(kind, reviewed_message(messages, line, text)) for kind, line, text in item["events"]]
         reply = [msg.text for kind, msg in observed if kind == "reply"]
         think = item["think"]
-        add_decision(connection, fight_id, sources["trace"][0], traces[think],
+        add_decision(connection, fight_id, trace_id, reviewed_trace(traces, think, trace_id),
                      pre_action_state=encode(item.get("pre_action")), inner_branch=item.get("branch"),
                      executed_action=item["action"], reply="\n".join(reply) if reply else None,
                      resource_change=encode(item.get("cost")))
@@ -367,14 +415,21 @@ def import_mage(connection, evidence, references):
     sources = {role: evidence.source(f"mage-{role}") for role in
                ("decisions", "frames", "messages", "recording", "seed", "settings", "reload", "save")}
     sources["trace"] = sources.pop("decisions")
-    messages = [Message(line, row["frame"], row["turn"], row["text"])
-                for line, row in json_rows(sources["messages"][1])]
+    messages = []
+    for line, row in json_rows(sources["messages"][1]):
+        with evidence_record(f"{sources['messages'][0]} line {line}"):
+            messages.append(Message(line, row["frame"], row["turn"], row["text"]))
     traces = {trace[1]["think"]: trace for trace in trace_rows(sources["trace"][1])}
     terminal = reviewed_message(messages, 1991, "You die.")
-    _, death = list(json_rows(sources["frames"][1]))[-1]
-    if (terminal.turn != death["turn"] or not death["dead"] or death["depth"] != 12
-            or death["cause"] != "a snaga"):
-        raise ValueError("the final Mage frame does not corroborate the death message")
+    frame_id, frame_path = sources["frames"]
+    frames = list(json_rows(frame_path))
+    if not frames:
+        raise ValueError(f"{frame_id}: missing final Mage frame")
+    frame_line, death = frames[-1]
+    with evidence_record(f"{frame_id} line {frame_line}"):
+        if (terminal.turn != death["turn"] or not death["dead"] or death["depth"] != 12
+                or death["cause"] != "a snaga"):
+            raise ValueError("the final Mage frame does not corroborate the death message")
     seed = json.loads(sources["seed"][1].read_text())["seed"]
     original = "mage-1677-recording"
     insert(connection, "run", run_id=original, cohort="ordinary_birth", arm="recorded",
@@ -430,15 +485,16 @@ def import_constructed_mage(connection, evidence):
 def opening_prefix(path, role, horizon):
     prefix = []
     with open_text(path) as stream:
-        for line in stream:
-            if role == "trace":
-                turn = json.loads(line)["turn"]
-            else:
-                turn_column = 1 if role == "messages" else 0
-                turn = int(line.split(maxsplit=2)[turn_column])
-            if turn >= horizon:
-                break
-            prefix.append(line)
+        for number, line in enumerate(stream, 1):
+            with evidence_record(f"{path}:{number}"):
+                if role == "trace":
+                    turn = json.loads(line)["turn"]
+                else:
+                    turn_column = 1 if role == "messages" else 0
+                    turn = int(line.split(maxsplit=2)[turn_column])
+                if turn >= horizon:
+                    break
+                prefix.append(line)
     return prefix
 
 
@@ -452,9 +508,11 @@ def check_advanced_prefix(evidence, archive, scratch, name, case, hosted):
         member = f"{name}/{name_in_archive}"
         prefix_sources[f"local_{role}"] = evidence.source(artifact_id, member,
                                                           extract_member(archive, member, scratch))
-    local = json.loads(prefix_sources["local_summary"][1].read_text())
-    if not local["loaded"] or local["loaded_turn"] != case["turn"] or local["game_turns"] != horizon:
-        raise ValueError(f"{name}: local load receipt does not establish the verification window")
+    summary_id, summary_path = prefix_sources["local_summary"]
+    local = json.loads(summary_path.read_text())
+    with evidence_record(summary_id):
+        if not local["loaded"] or local["loaded_turn"] != case["turn"] or local["game_turns"] != horizon:
+            raise ValueError(f"{summary_id}: local load receipt does not establish the verification window")
     for role in ("keys", "state", "messages", "trace"):
         expected = opening_prefix(hosted[role][1], role, horizon)
         actual = opening_prefix(prefix_sources[f"local_{role}"][1], role, horizon)
@@ -488,18 +546,20 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
             ledger = extract_member(archive, "cells.jsonl", scratch_shard)
             ledger_id, _ = evidence.source(artifact_id, "cells.jsonl", ledger)
             for line, receipt in json_rows(ledger):
-                if receipt["arm"] != "ship":
-                    continue
-                case = receipt["case"]
-                name, summary = case["id"], receipt["summary"]
-                if (case != expected[name] or name in reviewed or receipt["exit_code"] != 0
-                        or not summary["loaded"] or summary["loaded_turn"] != case["turn"] or summary["dead"]
-                        or summary["game_turns"] - case["turn"] != cohort["turn_budget"]
-                        or "-keep-load-rng" not in receipt["process"]["command"]
-                        or receipt["hopeless_settings"] != {"hopeless_fight": 0, "hopeless_min_attackers": 3}):
-                    raise ValueError(f"unexpected selected-save receipt for {name}")
+                location = f"{ledger_id} line {line}"
+                with evidence_record(location):
+                    if receipt["arm"] != "ship":
+                        continue
+                    case = receipt["case"]
+                    name, summary = case["id"], receipt["summary"]
+                    if (case != expected.get(name) or name in reviewed or receipt["exit_code"] != 0
+                            or not summary["loaded"] or summary["loaded_turn"] != case["turn"] or summary["dead"]
+                            or summary["game_turns"] - case["turn"] != cohort["turn_budget"]
+                            or "-keep-load-rng" not in receipt["process"]["command"]
+                            or receipt["hopeless_settings"] != {"hopeless_fight": 0, "hopeless_min_attackers": 3}):
+                        raise ValueError(f"{location}: unexpected selected-save receipt for {name}")
+                    path = receipt["trace"]
                 reviewed.add(name)
-                path = receipt["trace"]
                 sources = {
                     "config": f"{path}/config.txt", "settings": f"{path}/settings-resolved.json",
                     "trace": f"{path}/trace-core.jsonl", "keys": f"{path}/keys.log",
@@ -537,11 +597,16 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
 def import_native(connection, scratch, cache, manifest):
     evidence = Evidence(manifest, cache, connection)
     references = json.loads((ROOT / "evidence/references.json").read_text())
-    import_pilot(connection, evidence, scratch / "pilot", references)
-    import_smoke(connection, evidence, scratch / "smoke", references["smoke"])
-    import_mage(connection, evidence, references["mage"])
-    import_constructed_mage(connection, evidence)
-    import_advanced(connection, evidence, scratch / "advanced")
+    with evidence_record("Zoo pilot"):
+        import_pilot(connection, evidence, scratch / "pilot", references)
+    with evidence_record("kobold smoke"):
+        import_smoke(connection, evidence, scratch / "smoke", references["smoke"])
+    with evidence_record("original Mage recording or reload"):
+        import_mage(connection, evidence, references["mage"])
+    with evidence_record("constructed Mage receipts"):
+        import_constructed_mage(connection, evidence)
+    with evidence_record("advanced checkpoint evidence"):
+        import_advanced(connection, evidence, scratch / "advanced")
     observed = dict(connection.execute("SELECT reference_case, count(*) FROM fight WHERE reference_case IS NOT NULL GROUP BY 1"))
     if observed != {"fang": 2, "kobold": 2, "mage": 1}:
         raise ValueError(f"reference fight coverage differs: {observed}")

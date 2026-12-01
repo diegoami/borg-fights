@@ -1,4 +1,5 @@
 """Read the pinned evidence manifest and verify downloads before use."""
+from contextlib import contextmanager
 import gzip
 import hashlib
 import json
@@ -19,6 +20,15 @@ def open_text(path):
     if path.suffix == ".xz":
         return lzma.open(path, "rt", encoding="utf-8")
     return path.open(encoding="utf-8")
+
+
+@contextmanager
+def evidence_record(location):
+    """Translate malformed record shapes into a source-specific import error."""
+    try:
+        yield
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError(f"{location}: malformed evidence record ({error})") from error
 
 
 class Evidence:
@@ -68,9 +78,12 @@ class Evidence:
         if expected is not None:
             self.verify(path, expected)
         source_id = f"{artifact_id}:{member}" if member else artifact_id
-        self.connection.execute(
-            "INSERT OR IGNORE INTO source VALUES (?, ?, ?, ?, ?)",
-            (source_id, artifact_id, member, expected["sha256"] if expected else digest(path),
-             path.stat().st_size),
-        )
+        metadata = (artifact_id, member, expected["sha256"] if expected else digest(path), path.stat().st_size)
+        registered = self.connection.execute(
+            "SELECT artifact_id, member, sha256, bytes FROM source WHERE source_id = ?", (source_id,)
+        ).fetchone()
+        if registered is None:
+            self.connection.execute("INSERT INTO source VALUES (?, ?, ?, ?, ?)", (source_id, *metadata))
+        elif tuple(registered) != metadata:
+            raise ValueError(f"{source_id}: conflicting source registration")
         return source_id, path

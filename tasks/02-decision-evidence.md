@@ -1,5 +1,7 @@
 # Identify the deciding branch and executed action on each turn
 
+Delivered for v0.1.0 in [PR #8](https://github.com/diegoami/borg-fights/pull/8). See [the trace mapping and missing observations](../docs/coverage.md#decision-and-engine-evidence).
+
 Use the three reference fights to map existing trace fields and messages to evidence. Retain engine turn and Borg think, trace schema version, source pin, root check, attack ranking, and observed effects. Keep before-decision values distinct from post-decision trace fields.
 
 - Demonstrate a nested caution decision, an attack winner, and an attempted action that failed in the engine.
