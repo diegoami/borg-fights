@@ -9,7 +9,7 @@ import zipfile
 
 from evidence import Evidence, evidence_record, open_text
 from zoo_evidence import (
-    Message, decision_for_frame, json_rows, key_rows,
+    Message, completed_recall_waits, decision_for_frame, json_rows, key_rows,
     message_rows, ordinary_episodes, ordinary_outcome, rankings, state_rows, trace_rows,
     trace_state, traces_in_window,
 )
@@ -84,24 +84,45 @@ def extract_pilot(evidence, scratch, cells):
     for shard in range(3):
         artifact_id = f"pilot-raw-{shard}"
         with tarfile.open(evidence.get(artifact_id), "r|gz") as archive:
-            for item in archive:
-                member = item.name.removeprefix("./")
-                if member not in wanted:
-                    continue
-                if not item.isfile() or member in extracted:
-                    raise ValueError(f"invalid or duplicate pilot member {member}")
-                path = member_path(scratch, member)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with archive.extractfile(item) as source, path.open("wb") as target:
-                    while chunk := source.read(1024 * 1024):
-                        target.write(chunk)
-                extracted[member] = (artifact_id, path)
+            extract_native_members(archive, scratch, wanted, artifact_id, extracted)
     if missing := wanted - extracted.keys():
         raise ValueError(f"pilot archive members missing: {sorted(missing)}")
     return extracted
 
 
-def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn):
+def extract_native_members(archive, scratch, wanted, artifact_id, extracted):
+    for item in archive:
+        member = item.name.removeprefix("./")
+        if member not in wanted:
+            continue
+        if not item.isfile() or member in extracted:
+            raise ValueError(f"invalid or duplicate pilot member {member}")
+        path = member_path(scratch, member)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with archive.extractfile(item) as source, path.open("wb") as target:
+            while chunk := source.read(1024 * 1024):
+                target.write(chunk)
+        extracted[member] = (artifact_id, path)
+
+
+def read_native_trace(path, states, keys, run_id, forced=None):
+    traces = {}
+    reviewed = {}
+    trace_count = 0
+    for trace in trace_rows(path, states, keys, forced):
+        trace_count += 1
+        if trace[1]["think"] != trace_count:
+            raise ValueError(f"{run_id}: gap in native core trace")
+        if trace[2] is not None and trace[1]["depth"] > 0:
+            # A nested think may report the same queued input. Suppress ambiguous joins.
+            traces[trace[2]] = None if trace[2] in traces else trace
+        if forced and trace[1]["think"] in forced:
+            reviewed[trace[1]["think"]] = trace
+    return {frame: trace for frame, trace in traces.items() if trace is not None}, reviewed, trace_count
+
+
+def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn, expanded=False,
+                 *, delayed_recall=False, unclassified_types=None):
     source_id = sources["messages"][0]
 
     def report_unconfirmed_exit(message, depth, next_depth):
@@ -112,8 +133,10 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
         )
 
     starts = sorted(traces)
-    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn,
-                                               report_unconfirmed_exit):
+    waits = list(completed_recall_waits(messages)) if expanded else []
+    for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn, report_unconfirmed_exit,
+                                               expanded=expanded, delayed_recall=delayed_recall,
+                                               unclassified_types=unclassified_types):
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
@@ -134,7 +157,7 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
                last_think=last_think, first_engine_turn=min(first.turn, encounter_traces[0][1]["turn"])
                if encounter_traces else first.turn, outcome_turn=outcome_turn, depth=state.depth,
                character_level=state.level, outcome=outcome, escape_method=escape,
-               boundary="observed_exchange", participants=encode(participants),
+               boundary="observed_exchange_v2" if expanded else "observed_exchange", participants=encode(participants),
                evidence_ref=f"{source_id} lines {first.line}-{last.line}")
         fight_starts = [trace[2] for trace in encounter_traces]
         events = [(kind, message) for kind, _, message in episode]
@@ -156,13 +179,62 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
                          reply="\n".join(replies) if replies else None)
         for kind, message in events:
             add_event(connection, fight_id, source_id, message, kind, linked.get(message.line))
+        end = outcome_message or last
+        for charged, arrived in waits:
+            if charged.line < end.line and first.line <= arrived.line:
+                insert(connection, "ordinary_recall_overlap", fight_id=fight_id, source_id=source_id,
+                       charged_line=charged.line, arrival_line=arrived.line,
+                       charged_turn=charged.turn, arrival_turn=arrived.turn)
 
 
-def import_pilot(connection, evidence, scratch, references):
+def add_depth_exposure(connection, run_id, states, expected_turns=None):
+    elapsed = Counter({state.depth: 0 for state in states[1:] if state.depth > 0})
+    for previous, current in zip(states[1:], states[2:]):
+        if previous.depth > 0:
+            elapsed[previous.depth] += max(0, current.turn - previous.turn)
+    observed_turns = sum(elapsed.values())
+    if expected_turns is not None and observed_turns != expected_turns:
+        raise ValueError(f"{run_id}: per-depth turns differ from the Zoo dungeon-turn receipt")
+    connection.executemany("INSERT INTO ordinary_depth_exposure VALUES (?, ?, ?)",
+                           ((run_id, depth, ticks) for depth, ticks in sorted(elapsed.items())))
+    return observed_turns
+
+
+def report_unclassified_message_types(counts):
+    print(f"Unclassified dungeon engine messages by native type (includes routine messages) "
+          f"{json.dumps(dict(sorted(counts.items())))}", flush=True)
+
+
+def register_ordinary_starts(connection, core=PILOT_CORE):
+    path = ROOT / "evidence/ordinary-roster.json"
+    roster = json.loads(path.read_text())
+    starts = roster["starts"]
+    if len(starts) != 360 or [start["ordinal"] for start in starts] != list(range(1, 361)):
+        raise ValueError(f"{path}: invalid ordinary suite roster")
+    indexed = {}
+    for seed, race, cls, run_id, revision in connection.execute("""
+        SELECT seed, race, character_class, run_id, core_commit
+        FROM run WHERE classification = 'ordinary_pilot' AND arm = 'ship'
+    """):
+        if revision != core or seed in indexed:
+            raise ValueError(f"{run_id}: wrong specimen or repeated ordinary birth")
+        indexed[seed] = race, cls, run_id
+    expected = {start["seed"] for start in starts[:18]}
+    if indexed.keys() != expected:
+        raise ValueError("the reviewed Zoo pilot does not cover exactly starts 1–18")
+    for start in starts:
+        run = indexed.get(start["seed"])
+        if run and run[:2] != (start["race"], start["character_class"]):
+            raise ValueError(f"{run[2]}: Zoo race or class differs from the pinned suite")
+        insert(connection, "ordinary_start", **start, run_id=run[2] if run else None)
+
+
+def import_pilot(connection, evidence, scratch, references, expanded_ordinary):
     ledger_id, ledger = evidence.source("pilot-cells")
     cells = selected_cells(ledger)
     extracted = extract_pilot(evidence, scratch, cells)
     fang_prefixes = {}
+    unclassified_types = Counter() if expanded_ordinary else None
     for cell, line, arm, receipt in cells:
         seed = receipt["seed"]
         run_id = f"zoo-904-{arm}-{seed}"
@@ -183,22 +255,7 @@ def import_pilot(connection, evidence, scratch, references):
         messages = list(message_rows(sources["messages"][1]))
         reference = references["fang"].get(arm) if seed == FANG_SEED else None
         forced = {item["think"]: item["key_start"] for item in reference["decisions"]} if reference else None
-        traces = {}
-        reviewed = {}
-        trace_count = 0
-        for trace in trace_rows(sources["trace"][1], states, keys, forced):
-            trace_count += 1
-            if trace[1]["think"] != trace_count:
-                raise ValueError(f"{run_id}: gap in birth-to-cap core trace")
-            if trace[2] is not None and trace[1]["depth"] > 0:
-                # A nested think may report the same queued input. Suppress ambiguous joins.
-                if trace[2] in traces:
-                    traces[trace[2]] = None
-                else:
-                    traces[trace[2]] = trace
-            if forced and trace[1]["think"] in forced:
-                reviewed[trace[1]["think"]] = trace
-        traces = {frame: trace for frame, trace in traces.items() if trace is not None}
+        traces, reviewed, trace_count = read_native_trace(sources["trace"][1], states, keys, run_id, forced)
         insert(connection, "run", run_id=run_id, cohort="ordinary_birth", arm=arm,
                receipt_url=evidence.items["pilot-cells"]["original_url"] + f"#L{line}",
                core_commit=PILOT_CORE, engine_commit=receipt["engine_upstream"],
@@ -215,9 +272,14 @@ def import_pilot(connection, evidence, scratch, references):
             reserved = add_fang(connection, run_id, sources, states, messages, reviewed, reference)
         # Index the ordinary cohort, plus only the designated reference on the enabled arm.
         if arm == "ship":
-            add_ordinary(connection, run_id, sources, messages, states, traces, reserved, summary["game_turns"])
+            add_ordinary(connection, run_id, sources, messages, states, traces, reserved,
+                         summary["game_turns"], expanded_ordinary, unclassified_types=unclassified_types)
+            if expanded_ordinary:
+                add_depth_exposure(connection, run_id, states, receipt["return_activity"]["sampled_dungeon_turns"])
     if fang_prefixes["ship"] != fang_prefixes["hopeless"]:
         raise ValueError("the Fang pair differs in keys, state or messages before the first choice")
+    if unclassified_types is not None:
+        report_unclassified_message_types(unclassified_types)
 
 
 def reviewed_message(messages, line, text):
@@ -592,11 +654,13 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
                        verification_ref=f"{ledger_id} line {line}; local logs matched for turns < {horizon}")
 
 
-def import_native(connection, scratch, cache, manifest):
+def import_native(connection, scratch, cache, manifest, expanded_ordinary=False):
     evidence = Evidence(manifest, cache, connection)
     references = json.loads((ROOT / "evidence/references.json").read_text())
     with evidence_record("Zoo pilot"):
-        import_pilot(connection, evidence, scratch / "pilot", references)
+        import_pilot(connection, evidence, scratch / "pilot", references, expanded_ordinary)
+        if expanded_ordinary:
+            register_ordinary_starts(connection)
     with evidence_record("kobold smoke"):
         import_smoke(connection, evidence, scratch / "smoke", references["smoke"])
     with evidence_record("original Mage recording or reload"):

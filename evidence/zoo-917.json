@@ -1,0 +1,80 @@
+{
+  "schema": "borg-fights/source-manifest@1",
+  "artifacts": [
+    {
+      "id": "zoo917-cells",
+      "file": "zoo917-cells.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe/results/reborn-horde-wait-1678-pilot/46765576126-1/cells.jsonl",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe/results/reborn-horde-wait-1678-pilot/46765576126-1/cells.jsonl",
+      "revision": "eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe",
+      "sha256": "815965087415abfd79d74f7c6e7f6c3f68d2189009fe38f65074d58660e77e8e",
+      "bytes": 1226870,
+      "completeness": "36 complete ordinary birth receipt rows"
+    },
+    {
+      "id": "zoo917-saved-cohort",
+      "file": "zoo917-cohort.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/930fa2dfeb833d8b99fb64a661a61be838cc6cbe/scenario-inputs/horde-wait-917/cohort.json",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/930fa2dfeb833d8b99fb64a661a61be838cc6cbe/scenario-inputs/horde-wait-917/cohort.json",
+      "revision": "930fa2dfeb833d8b99fb64a661a61be838cc6cbe",
+      "sha256": "8757ea688ac07a02f3a386e4080059cf1e2a81dfe5a46683791ada3c1591ba03",
+      "bytes": 2622,
+      "completeness": "five original saved starts and source hashes"
+    },
+    {
+      "id": "zoo917-raw-0",
+      "file": "15550078571.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/957d684866db565795aad8c1f997ccab981d79c6/15550078571.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46765576126/artifacts/15550078571",
+      "revision": "eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe",
+      "sha256": "36f008f103eec34834ea1652eff32f6ca880ac0849a840173a4be46f5cf25e8c",
+      "bytes": 63023444,
+      "completeness": "original ordinary-play workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-raw-1",
+      "file": "15550608208.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/957d684866db565795aad8c1f997ccab981d79c6/15550608208.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46765576126/artifacts/15550608208",
+      "revision": "eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe",
+      "sha256": "3983e9a750cbcc563c9d30f52c82f7146f525e68f6ac723e7debf09df0ff3464",
+      "bytes": 55206039,
+      "completeness": "original ordinary-play workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-raw-2",
+      "file": "15548379296.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/957d684866db565795aad8c1f997ccab981d79c6/15548379296.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46765576126/artifacts/15548379296",
+      "revision": "eb3a5106a24dccf5af5aed76bd0ceb37d1e161fe",
+      "sha256": "ceba6e118b13c04e12daece19cea22f393ba40302c9b1b906ac30d0df95447c3",
+      "bytes": 67348747,
+      "completeness": "original ordinary-play workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-saved-0",
+      "file": "15547854976.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/957d684866db565795aad8c1f997ccab981d79c6/15547854976.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46764720737/artifacts/15547854976",
+      "revision": "930fa2dfeb833d8b99fb64a661a61be838cc6cbe",
+      "sha256": "29fb772b67263528a33b461eda40aa068dd5c64eb248ba8e1a1262fe69ae42b6",
+      "bytes": 18984239,
+      "completeness": "original saved-start workflow ZIP with receipt, save, and native logs",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-saved-1",
+      "file": "15549666322.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/957d684866db565795aad8c1f997ccab981d79c6/15549666322.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46764720737/artifacts/15549666322",
+      "revision": "930fa2dfeb833d8b99fb64a661a61be838cc6cbe",
+      "sha256": "c904907b34ddfbeefcd3601d42023790fe3acf8c64e6ea6178bbd337dceaf57d",
+      "bytes": 9523798,
+      "completeness": "original saved-start workflow ZIP with receipt, save, and native logs",
+      "mirror": true
+    }
+  ]
+}

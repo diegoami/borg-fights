@@ -16,8 +16,17 @@ REPLY = re.compile(r"^(.+?)[,]? (?:hits|bites|claws|touches|kicks|punches|stings
 KILL = re.compile(r"^(?:You have (?:slain|killed|destroyed) (.+?)|(.+?) (?:dies|is destroyed))\.")
 LEVEL_EXIT = re.compile(r"^You (?:enter a maze of (?:up|down) staircases|feel yourself yanked (?:upwards|downwards))")
 ATTACK = re.compile(r"^# Performing attack type ([1-9]\d*)\b")
+THREAT_STAIRS = re.compile(r"^# Leaving by the stairs: a monster in stair scum \(danger \d+, (up|down)\)\.")
+STAIR_EXIT = re.compile(r"^You enter a maze of (up|down) staircases\.")
+SPECIAL_REPLY = re.compile(r"^(.+?),? (?:releases spores at you|makes a high-pitched shriek|conjures up scary horrors)\b")
+ELEMENTAL_HIT = re.compile(r"^You (?:freeze|burn|shock|corrode|poison) (.+?)\.")
+# Native message IDs from the pilot engine's list-message.h.
+ENGINE_KILLS = {6, 148, 149}
+ENGINE_HITS = {2, 3, 85, 141, 142, 143, 144, 145}
+MONSTER_ATTACKS = {*range(34, 53), *range(92, 125), 138, 139, 140}
 TRACE_VERSIONS = {"borg-reborn-rs/core-trace@1", "borg-reborn-rs/core-trace@2"}
 ANONYMOUS_MONSTERS = {"it", "something"}
+RECALL_ARRIVALS = {"You feel yourself yanked upwards!", "You feel yourself yanked downwards!"}
 
 
 @dataclass(frozen=True)
@@ -26,6 +35,7 @@ class Message:
     frame: int
     turn: int
     text: str
+    type_id: int | None = None
 
     @property
     def borg(self):
@@ -45,8 +55,8 @@ class State:
 def message_rows(path):
     with open_text(path) as stream:
         for line, raw in enumerate(stream, 1):
-            frame, turn, _, *content = raw.rstrip("\n").split(" ", 3)
-            yield Message(line, int(frame), int(turn), content[0] if content else "")
+            frame, turn, kind, *content = raw.rstrip("\n").split(" ", 3)
+            yield Message(line, int(frame), int(turn), content[0] if content else "", int(kind))
 
 
 def json_rows(path):
@@ -135,51 +145,105 @@ def monster(match):
                 for group in match.groups() if group is not None)
 
 
-def contact(message):
+def contact(message, expanded=False):
     for pattern, kind in ((TARGET, "contact"), (HIT, "action"), (PROJECTILE, "action"),
                           (REPLY, "reply"), (RANGED_REPLY, "reply"), (KILL, "kill")):
         if match := pattern.match(message.text):
             return kind, monster(match)
     if ATTACK.match(message.text):
         return "action", None
+    if expanded and not message.borg:
+        if message.type_id in ENGINE_KILLS:
+            return "kill", None
+        if message.type_id in MONSTER_ATTACKS:
+            match = SPECIAL_REPLY.match(message.text)
+            return "reply", monster(match) if match else None
+        if message.type_id in ENGINE_HITS:
+            match = ELEMENTAL_HIT.match(message.text)
+            return "action", monster(match) if match else None
     return None, None
 
 
-def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None):
+def recall_destination_frame(message, states):
+    """Both Recall destinations commit by the next engine tick."""
+    frame = message.frame
+    if not 0 < frame < len(states) or message.text not in RECALL_ARRIVALS:
+        return None
+    depth = states[frame].depth
+    upward = message.text == "You feel yourself yanked upwards!"
+    for following in range(frame + 1, len(states)):
+        state = states[following]
+        if state.turn > message.turn + 1:
+            break
+        if state.depth != depth:
+            if state.turn >= message.turn and ((upward and state.depth == 0) or (not upward and depth == 0)):
+                return following
+            break
+    return None
+
+
+def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None, *, expanded=False,
+                      delayed_recall=False, unclassified_types=None):
     """Group observed dungeon exchanges within one visit and a 30-tick contact gap."""
     episode = []
     previous_visit = None
     previous_turn = None
+    pending_stair = None
     for message in messages:
         frame = message.frame
         if not 0 < frame < len(states) or frame in reserved:
+            pending_stair = None
             if episode:
                 yield episode, None
                 episode = []
             continue
         state = states[frame]
+        if pending_stair and (state.visit, message.turn) != (pending_stair[2], pending_stair[0].turn):
+            pending_stair = None
         if episode and (state.visit != previous_visit or message.turn - previous_turn > 30):
             yield episode, None
             episode = []
         if not state.depth:
             continue
+        if expanded and not episode:
+            if threat := THREAT_STAIRS.match(message.text):
+                pending_stair = (message, threat[1], state.visit)
+            elif pending_stair and (stairs := STAIR_EXIT.match(message.text)):
+                next_depth = states[frame + 1].depth if frame + 1 < len(states) else None
+                first, direction, _ = pending_stair
+                pending_stair = None
+                if stairs[1] == direction and next_depth is not None and (
+                    (direction == "up" and next_depth < state.depth)
+                    or (direction == "down" and next_depth > state.depth)
+                ):
+                    yield [("contact", None, first)], ("escape", message)
+                elif unconfirmed_exit is not None:
+                    unconfirmed_exit(message, state.depth, next_depth)
+                continue
         if episode and message.text == "You die.":
             if message.turn == terminal_turn:
                 yield episode, ("death", message)
                 episode = []
             continue
         if episode and LEVEL_EXIT.match(message.text):
-            next_depth = states[frame + 1].depth if frame + 1 < len(states) else None
+            following = frame + 1
+            if delayed_recall and message.text in RECALL_ARRIVALS:
+                following = recall_destination_frame(message, states)
+            next_depth = states[following].depth if following is not None and following < len(states) else None
             if next_depth is not None and next_depth != state.depth:
                 yield episode, ("escape", message)
                 episode = []
             elif unconfirmed_exit is not None:
                 unconfirmed_exit(message, state.depth, next_depth)
             continue
-        kind, name = contact(message)
+        kind, name = contact(message, expanded)
         if kind:
+            pending_stair = None
             episode.append((kind, name, message))
             previous_visit, previous_turn = state.visit, message.turn
+        elif (unclassified_types is not None and not message.borg and message.type_id is not None
+              and message.text != "You die." and not LEVEL_EXIT.match(message.text)):
+            unclassified_types[message.type_id] += 1
     if episode:
         yield episode, None
 
@@ -187,7 +251,10 @@ def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exi
 def ordinary_outcome(episode, terminal):
     """Return the published exchange outcome, its evidence, and named participants."""
     names = {name for _, name, _ in episode if name}
-    has_unknown = bool(names & ANONYMOUS_MONSTERS)
+    has_unknown = bool(names & ANONYMOUS_MONSTERS) or any(
+        name is None and (kind in {"contact", "reply", "kill"} or (kind == "action" and not message.borg))
+        for kind, name, message in episode
+    )
     participants = sorted(names - ANONYMOUS_MONSTERS)
     if has_unknown:
         participants.append(None)
@@ -199,6 +266,30 @@ def ordinary_outcome(episode, terminal):
     if terminal:
         return "escaped", terminal[1], participants
     return "unresolved", None, participants
+
+
+def recall_waits(messages):
+    """Yield native charges with their observed arrival or cancellation, if retained."""
+    charged = None
+    for message in messages:
+        if message.borg:
+            continue
+        if message.text == "The air about you becomes charged...":
+            if charged is not None:
+                yield charged, None
+            charged = message
+        elif charged is not None and (message.text in RECALL_ARRIVALS
+                                      or message.text == "A tension leaves the air around you..."):
+            yield charged, message
+            charged = None
+    if charged is not None:
+        yield charged, None
+
+
+def completed_recall_waits(messages):
+    for charged, resolved in recall_waits(messages):
+        if resolved is not None and resolved.text in RECALL_ARRIVALS:
+            yield charged, resolved
 
 
 def trace_state(row):
