@@ -10,7 +10,7 @@ import zipfile
 from evidence import Evidence, evidence_record, open_text
 from zoo_evidence import (
     Message, decision_for_frame, json_rows, key_rows,
-    message_rows, ordinary_episodes, rankings, state_rows, trace_rows,
+    message_rows, ordinary_episodes, ordinary_outcome, rankings, state_rows, trace_rows,
     trace_state, traces_in_window,
 )
 
@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGGER = logging.getLogger(__name__)
 PILOT_CORE = "69f1288393571305be3bc66529956a30463ca151"
 FANG_FRAME = 19214
-ANONYMOUS_MONSTERS = {'it', 'something'}
 MAGE_CORE = "e1ce74903424b381a5d49f08bb1416b036204fb7"
 ENGINE = "c14fa18b0c94c29904ce834f243a5d2af1152935"
 PILOT_FILES = {
@@ -118,20 +117,8 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
-        names = {name for _, name, _ in episode if name}
-        has_unknown = bool(names & ANONYMOUS_MONSTERS)
-        participants = sorted(names - ANONYMOUS_MONSTERS)
-        if has_unknown:
-            participants.append(None)
-        killed = {name for kind, name, _ in episode if kind == "kill"}
-        outcome, outcome_turn = "unresolved", None
-        # A death closes the exchange even if the player killed a target first.
-        if terminal and terminal[0] == "death":
-            outcome, outcome_turn = "dead", terminal[1].turn
-        elif not has_unknown and len(names) == 1 and killed == names and episode[-1][0] == "kill":
-            outcome, outcome_turn = "won", episode[-1][2].turn
-        elif terminal:
-            outcome, outcome_turn = "escaped", terminal[1].turn
+        outcome, outcome_message, participants = ordinary_outcome(episode, terminal)
+        outcome_turn = outcome_message.turn if outcome_message else None
         encounter_traces = [
             trace for trace in traces_in_window(traces, starts, first.frame, last.frame)
             if states[trace[2]].visit == state.visit and trace[3] >= first.frame

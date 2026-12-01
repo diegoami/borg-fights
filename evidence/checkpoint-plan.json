@@ -1,0 +1,17 @@
+{
+  "schema": "borg-fights/checkpoint-plan@1",
+  "core_commit": "9f319641a3a65dd09c625206d629c5814b7e5ab1",
+  "engine_upstream": "c14fa18b0c94c29904ce834f243a5d2af1152935",
+  "cemetery_tools_commit": "c102319ddbf6f2d777db4d4ad5d258b45d5deae2",
+  "cadence": 100,
+  "max_pre_contact_ticks": 300,
+  "selection": "For each listed run and outcome (won, escaped), retain the first message-defined exchange with a checkpoint strictly before observed contact in the same visit, at most 300 game ticks back. Use the most recent eligible checkpoint. Record an empty stratum without replacing it. Sample later selected saves separately from ordinary births; no rare-case instrumentation or selection in this pilot.",
+  "runs": [
+    {"id": "birth-druid", "cohort": "ordinary_birth", "seed": 701310502, "race_idx": 0, "class_idx": 2, "stop_turn": 12000},
+    {"id": "birth-priest", "cohort": "ordinary_birth", "seed": 515721089, "race_idx": 0, "class_idx": 3, "stop_turn": 12000},
+    {"id": "birth-warrior", "cohort": "ordinary_birth", "seed": 484985523, "race_idx": 0, "class_idx": 0, "stop_turn": 12000},
+    {"id": "druid24", "cohort": "selected_save", "seed": 1759985081, "race_idx": 0, "class_idx": 2, "start_turn": 2500000, "stop_turn": 2508000, "save_sha256": "189e64f3ce20811c5bdf3178923cfdae33683cc5cff0f1d39b935bbbcbc3cd3a"},
+    {"id": "rogue24", "cohort": "selected_save", "seed": 1935149248, "race_idx": 0, "class_idx": 6, "start_turn": 2500006, "stop_turn": 2508006, "save_sha256": "52de7f366c4b7b27366a7186e4d01716551fa6566ded71938f75b052369423d4"},
+    {"id": "warrior27", "cohort": "selected_save", "seed": 212818316, "race_idx": 0, "class_idx": 0, "start_turn": 2500006, "stop_turn": 2508006, "save_sha256": "55d4070a34b321ddd780e464ef04c05c3d0df2edc9d65a9a4668f5259924852a"}
+  ]
+}

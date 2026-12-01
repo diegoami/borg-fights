@@ -1,0 +1,14 @@
+{
+  "schema": "borg-fights/checkpoint-evidence@1",
+  "core_commit": "9f319641a3a65dd09c625206d629c5814b7e5ab1",
+  "engine_upstream": "c14fa18b0c94c29904ce834f243a5d2af1152935",
+  "zoo_integration_reference": "6d9eed720ea6c007f46b97117fd920d9a698c7b7",
+  "archive": {
+    "file": "checkpoint-prefix-pilot-9f31964.tgz",
+    "evidence_commit": "3d3bc30c011166856222b38bb5040fa5f189ae70",
+    "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/3d3bc30c011166856222b38bb5040fa5f189ae70/checkpoint-prefix-pilot-9f31964.tgz",
+    "bytes": 15268643,
+    "sha256": "6c400053577f44d95e126f971812eec1bd6f23a98f47c9b09056458cd2d171ae"
+  },
+  "reports": ["primary/audit.json", "escape/audit.json", "native-reload/audit.json"]
+}
