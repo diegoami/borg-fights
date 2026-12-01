@@ -1,0 +1,275 @@
+{
+  "schema": "borg-fights/source-manifest@1",
+  "artifacts": [
+    {
+      "id": "pilot-cells",
+      "file": "pilot-cells-cells.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/2903f44c4a8486b4c7baabc15416044f1353864b/results/reborn-hopeless-fight-1678-69f12883-pilot/46678295938-1/cells.jsonl",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/2903f44c4a8486b4c7baabc15416044f1353864b/results/reborn-hopeless-fight-1678-69f12883-pilot/46678295938-1/cells.jsonl",
+      "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
+      "sha256": "8f635990089c1b68561873fa3d09535fd679e8e8951d3a6d45faf4ee3c3bcc0d",
+      "bytes": 1846247,
+      "completeness": "54-cell published receipt ledger"
+    },
+    {
+      "id": "pilot-raw-0",
+      "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-0.tgz",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-0.tgz",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505652870",
+      "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
+      "sha256": "579d5b555faa16a4009a9de0649fbbe9cbaf2ec5079987819b53116c3e32e466",
+      "bytes": 101715121,
+      "completeness": "original full pilot shard (inner tgz)"
+    },
+    {
+      "id": "pilot-raw-1",
+      "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-1.tgz",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-1.tgz",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505527165",
+      "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
+      "sha256": "1115e6415d44ea2ad55268813f16719a2d7a0151d64839233e90ae6a17e0faf5",
+      "bytes": 86286952,
+      "completeness": "original full pilot shard (inner tgz)"
+    },
+    {
+      "id": "pilot-raw-2",
+      "file": "raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-2.tgz",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/raw-4.2.6-reborn-rust-trackp-hopeless-69f12883-2.tgz",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46678295938/artifacts/15505606382",
+      "revision": "2903f44c4a8486b4c7baabc15416044f1353864b",
+      "sha256": "77271b0f176d841e6c8773fe3ed0481bdf4d19663849aeefaebbbfbd67e618f0",
+      "bytes": 93540011,
+      "completeness": "original full pilot shard (inner tgz)"
+    },
+    {
+      "id": "advanced-0",
+      "file": "hopeless-904-advanced-0.zip",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/hopeless-904-advanced-0.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476/artifacts/15508564579",
+      "revision": "a1bc5e57855a278e0681fc7eed3f20be1f99ffab",
+      "sha256": "d2e38a4e8e4d5da3aaf09c9cceda24a66a19bf8be783e61b4ecceed8462dbe7e",
+      "bytes": 29706216,
+      "completeness": "original selected-save workflow artifact ZIP"
+    },
+    {
+      "id": "advanced-1",
+      "file": "hopeless-904-advanced-1.zip",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/hopeless-904-advanced-1.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476/artifacts/15511242731",
+      "revision": "a1bc5e57855a278e0681fc7eed3f20be1f99ffab",
+      "sha256": "8c6d7e601d58c2a8fc3f78892030afe10105cc2505211cd04a1f8ed745d45d5c",
+      "bytes": 17454597,
+      "completeness": "original selected-save workflow artifact ZIP"
+    },
+    {
+      "id": "advanced-cohort",
+      "file": "advanced-cohort-cohort.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/a1bc5e57855a278e0681fc7eed3f20be1f99ffab/scenario-inputs/hopeless-904-advanced/cohort.json",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/a1bc5e57855a278e0681fc7eed3f20be1f99ffab/scenario-inputs/hopeless-904-advanced/cohort.json",
+      "revision": "a1bc5e57855a278e0681fc7eed3f20be1f99ffab",
+      "sha256": "24e0cbef47342d3405f70fbbdca448306bbe1605f30dc991404937b1bf4b8448",
+      "bytes": 2622,
+      "completeness": "five declared selected starts"
+    },
+    {
+      "id": "mage-decisions",
+      "file": "mage-decisions-final-decisions.jsonl.gz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/final-decisions.jsonl.gz",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/final-decisions.jsonl.gz",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "be363b6f0bbb7e1877db5715cbe4ad3121534fbdd5bd475a25159b3b482c429e",
+      "bytes": 85792,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-frames",
+      "file": "mage-frames-final-frames.jsonl.gz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/final-frames.jsonl.gz",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/final-frames.jsonl.gz",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "1a6347cd194ad61bb73fbbbeb8814318335cdb4101cf1f97873bc08b06f72a71",
+      "bytes": 12876,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-messages",
+      "file": "mage-messages-messages-excerpts.jsonl.gz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/messages-excerpts.jsonl.gz",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/messages-excerpts.jsonl.gz",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "8db4163a83cbef6d258ae85addc04a5af34d3eea49eddb7962061f2e79f5f97a",
+      "bytes": 18137,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-recording",
+      "file": "mage-recording-recording.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/recording.json",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/recording.json",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "0a3dc2a2944ce493f70776fc53424252ae196fb680eda75ba27e944105d2818b",
+      "bytes": 190,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-seed",
+      "file": "mage-seed-seed-verification.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/seed-verification.json",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/seed-verification.json",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "02f6bbcf3ac2e6df4d5aea6c3a422c8f491beaa064f35380a4c2493dc8e62595",
+      "bytes": 472,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-settings",
+      "file": "mage-settings-settings-resolved.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/settings/settings-resolved.json",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/settings/settings-resolved.json",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "9309c3d8e80e0ed3e53b1d61e5ac944f96178977d27cb5649dac93032731f66b",
+      "bytes": 11357,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "mage-reload",
+      "file": "mage-reload-checkpoint-reload-summary.json",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/checkpoint-reload-summary.json",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/checkpoint-reload-summary.json",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "ca49d03fcba39705504443c71b66e848014189c27d950cd7444d56ceb1811602",
+      "bytes": 1983,
+      "completeness": "fresh-memory reload receipt"
+    },
+    {
+      "id": "mage-save",
+      "file": "mage-save-Borg261201093957-predeath.save",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/Borg261201093957-predeath.save",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/b4667f923715ca381cd4143892fb8581cdb07af4/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/Borg261201093957-predeath.save",
+      "revision": "b4667f923715ca381cd4143892fb8581cdb07af4",
+      "sha256": "0c1f661d6780644d299fcb38ac8dc859a4098cfdb84f2d32a8efe3263392ce1a",
+      "bytes": 93192,
+      "completeness": "original bounded recording evidence"
+    },
+    {
+      "id": "smoke-on-original-keys",
+      "file": "smoke-on-original-keys-keys.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/keys.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/keys.log.xz",
+      "revision": "98bb24fd1bb112e192ff85f6d09392ff5620eba7",
+      "sha256": "0adf249b1205e559c4ad03bd318b3fb209505ce7cd217a0b2f58545d21acf9ec",
+      "bytes": 168,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-on-original-messages",
+      "file": "smoke-on-original-messages-messages.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/messages.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/messages.log.xz",
+      "revision": "98bb24fd1bb112e192ff85f6d09392ff5620eba7",
+      "sha256": "7afdae48135e1428dc9ef1a3042ef7f9706da5de91fd20a7354d3f137869e67a",
+      "bytes": 1756,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-on-original-state",
+      "file": "smoke-on-original-state-state.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/state.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/98bb24fd1bb112e192ff85f6d09392ff5620eba7/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/state.log.xz",
+      "revision": "98bb24fd1bb112e192ff85f6d09392ff5620eba7",
+      "sha256": "eb8031db7d709d915bb8729982b552993dca71cdc21cc68ed114bbbad5b1294b",
+      "bytes": 272,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-off-original-keys",
+      "file": "smoke-off-original-keys-keys.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/keys.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/keys.log.xz",
+      "revision": "dff963008cb0028dd4b772ca713b773d4242ccd1",
+      "sha256": "c50e5e77346175086c16b6058865f6d9833eec5de6a3d15655f06c2bb2e19158",
+      "bytes": 844,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-off-original-messages",
+      "file": "smoke-off-original-messages-messages.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/messages.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/messages.log.xz",
+      "revision": "dff963008cb0028dd4b772ca713b773d4242ccd1",
+      "sha256": "ac7fc2a12f5c67d539b2a749bcb470756185255f41cada172ae3d26aabfe4e77",
+      "bytes": 9364,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-off-original-state",
+      "file": "smoke-off-original-state-state.log.xz",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-reborn-rs/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/state.log.xz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/blob/dff963008cb0028dd4b772ca713b773d4242ccd1/harness/reference/smoke-borg-rs/smoke-mage-overexert-4/state.log.xz",
+      "revision": "dff963008cb0028dd4b772ca713b773d4242ccd1",
+      "sha256": "0330cb7062d5beefee055ffd48362baa49650d869062c5beb3802a4033a1827d",
+      "bytes": 1744,
+      "completeness": "upstream smoke reference stream"
+    },
+    {
+      "id": "smoke-replay",
+      "file": "smoke-8540f96-replays.tgz",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/smoke-8540f96-replays.tgz",
+      "original_url": "https://github.com/diegoami/borg-reborn-rs/commit/8540f96ad668c695ffa24bfa430736c9bb83bcef",
+      "revision": "8540f96ad668c695ffa24bfa430736c9bb83bcef",
+      "sha256": "078f13ba428a4dda4045881e7ac8af45d7789e66023d968b40f3e1cb573707a2",
+      "bytes": 407390,
+      "completeness": "both same-build settings; historical key/message/state parity"
+    },
+    {
+      "id": "mage-constructed-results",
+      "file": "mage-constructed-results-results.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results.jsonl",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results.jsonl",
+      "revision": "c40ba70cf831ce1cb116c7b427dd269976844a1f",
+      "sha256": "c7bf0579d006d3af1fc8ebbca96396eac34963e23d75f03267ae55fad1b7e404",
+      "bytes": 50376,
+      "completeness": "constructed trial evidence, fresh Borg"
+    },
+    {
+      "id": "mage-constructed-recipe",
+      "file": "mage-constructed-recipe-one.sh",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/one.sh",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/one.sh",
+      "revision": "c40ba70cf831ce1cb116c7b427dd269976844a1f",
+      "sha256": "a5d41479d5fdd924c57594cc361e0600bf2a5374676ae46d514006bb36344ba3",
+      "bytes": 1627,
+      "completeness": "constructed trial evidence, fresh Borg"
+    },
+    {
+      "id": "mage-constructed-frontend",
+      "file": "mage-constructed-frontend-scenario-1677-frontend.patch",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/scenario-1677-frontend.patch",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/scenario-1677-frontend.patch",
+      "revision": "c40ba70cf831ce1cb116c7b427dd269976844a1f",
+      "sha256": "7a94eddae5057922c0896aae7a7a133db5b8648eb2e42774ca0b46b49374daf4",
+      "bytes": 7405,
+      "completeness": "constructed trial evidence, fresh Borg"
+    },
+    {
+      "id": "mage-constructed-variant",
+      "file": "mage-constructed-variant-scenario-and-arm-b.patch",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/scenario-and-arm-b.patch",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/c40ba70cf831ce1cb116c7b427dd269976844a1f/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/scenario-and-arm-b.patch",
+      "revision": "c40ba70cf831ce1cb116c7b427dd269976844a1f",
+      "sha256": "a8529cfa582dac7e170a6c326e860c24a1ec1654a3c4035e882fbc771aea2c5a",
+      "bytes": 5124,
+      "completeness": "constructed trial evidence, fresh Borg"
+    },
+    {
+      "id": "advanced-local",
+      "file": "advanced-9f319641-local-prefixes.tgz",
+      "url": "https://github.com/diegoami/borg-fights/releases/download/fight-library-v0.1.0/advanced-9f319641-local-prefixes.tgz",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46688455476",
+      "revision": "9f319641a3a65dd09c625206d629c5814b7e5ab1",
+      "sha256": "ac1cb310a6d93b4574a9cf09e851128c4ad16f77839a4afba5f49a81fac9fe98",
+      "bytes": 147382,
+      "completeness": "local 1,000-game-tick reconstruction prefixes"
+    }
+  ]
+}
