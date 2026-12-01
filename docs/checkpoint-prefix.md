@@ -43,9 +43,10 @@ Download the archive at the URL in the [manifest](../evidence/checkpoint-pilot.j
 (cd build/checkpoint-evidence && sha256sum -c SHA256SUMS)
 python3 tools/audit_checkpoint_pilot.py evidence/checkpoint-plan.json build/checkpoint-evidence/primary
 python3 tools/audit_checkpoint_pilot.py evidence/checkpoint-escape-plan.json build/checkpoint-evidence/escape
+python3 tools/audit_checkpoint_reload.py build/checkpoint-evidence
 ```
 
-For a new paired run, build the pinned reborn checkout with harness/build.sh and use the Cemetery tools checkout pinned in the plan. The recorded build used x86-64 right-to-left C argument evaluation, GCC 14.2.0 and rustc 1.100.1. The pilot sets borg-rs, PBORG_SET=borg_param_hopeless_fight=0 and the native harness’s exact,menu flags. Loaded roots add keep-load-rng. The archive retains the exact per-arm config.txt, resolved settings and pBorg YAML.
+For a new paired run, build the pinned reborn checkout with harness/build.sh and use the Cemetery tools checkout pinned in the plan. The recorded build used x86-64 right-to-left C argument evaluation, GCC 14.2.0 and rustc 1.100.1. The pilot sets borg-rs, PBORG_SET=borg_param_hopeless_fight=0 and the native harness’s exact,menu flags. Loaded roots add keep-load-rng. The archive retains the exact per-arm config.txt, resolved settings and pBorg YAML. The pinned harness omits checkpoint_every in the off-arm config. A failed arm can leave partial output on disk. Use a new output directory for a rerun.
 
 ```sh
 python3 tools/run_checkpoint_pilot.py "$BORG_FIGHTS_REBORN" "$BORG_FIGHTS_CEMETERY" \
