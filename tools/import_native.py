@@ -537,6 +537,17 @@ def import_advanced(connection, evidence, scratch):
         raise ValueError(f"selected saves missing: {sorted(expected.keys() - reviewed)}")
 
 
+def read_native_config(path):
+    settings = {}
+    with open_text(path) as stream:
+        for number, line in enumerate(stream, 1):
+            key, separator, value = line.rstrip("\n").partition("=")
+            if not key or not separator:
+                raise ValueError(f"{path}:{number}: expected a key=value setting")
+            settings[key] = value
+    return settings
+
+
 def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, cohort_path,
                              expected, reviewed, local_archive, local_build):
     for shard in range(2):
@@ -569,7 +580,7 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
                 sources = {role: evidence.source(artifact_id, member, extract_member(archive, member, scratch_shard))
                            for role, member in sources.items()}
                 _, save_path = sources["save"]
-                config = dict(line.split("=", 1) for line in sources["config"][1].read_text().splitlines())
+                config = read_native_config(sources["config"][1])
                 expected_save = {"sha256": case["save_sha256"], "bytes": save_path.stat().st_size}
                 evidence.verify(save_path, expected_save)
                 if config.get("save_sha256") != case["save_sha256"]:

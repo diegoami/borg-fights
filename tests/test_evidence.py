@@ -10,11 +10,20 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from evidence import Evidence
-from import_native import extract_member, reviewed_message, reviewed_state, reviewed_trace
+from import_native import extract_member, read_native_config, reviewed_message, reviewed_state, reviewed_trace
 from zoo_evidence import Message, State, ordinary_episodes, rankings
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_native_config_error_names_file_and_line(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            config = Path(temporary) / "config.txt"
+            config.write_text("command=option=value\n")
+            self.assertEqual(read_native_config(config), {"command": "option=value"})
+            config.write_text("command=option=value\ninvalid\n")
+            with self.assertRaisesRegex(ValueError, "config.txt:2: expected a key=value setting"):
+                read_native_config(config)
+
     def test_missing_attack_candidate_names_the_source(self):
         row = {"attacks": [{"winner": 17, "candidates": [{"attack_id": 1, "attack_name": "melee"}]}]}
         with self.assertRaisesRegex(ValueError, "trace line 39: winning attack 17 is missing"):
