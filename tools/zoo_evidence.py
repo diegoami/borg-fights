@@ -183,7 +183,7 @@ def recall_destination_frame(message, states):
 
 
 def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None, *, expanded=False,
-                      delayed_recall=False):
+                      delayed_recall=False, unclassified_types=None):
     """Group observed dungeon exchanges within one visit and a 30-tick contact gap."""
     episode = []
     previous_visit = None
@@ -241,6 +241,9 @@ def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exi
             pending_stair = None
             episode.append((kind, name, message))
             previous_visit, previous_turn = state.visit, message.turn
+        elif (unclassified_types is not None and not message.borg and message.type_id is not None
+              and message.text != "You die." and not LEVEL_EXIT.match(message.text)):
+            unclassified_types[message.type_id] += 1
     if episode:
         yield episode, None
 

@@ -122,7 +122,7 @@ def read_native_trace(path, states, keys, run_id, forced=None):
 
 
 def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn, expanded=False,
-                 *, delayed_recall=False):
+                 *, delayed_recall=False, unclassified_types=None):
     source_id = sources["messages"][0]
 
     def report_unconfirmed_exit(message, depth, next_depth):
@@ -135,7 +135,8 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
     starts = sorted(traces)
     waits = list(completed_recall_waits(messages)) if expanded else []
     for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn, report_unconfirmed_exit,
-                                               expanded=expanded, delayed_recall=delayed_recall):
+                                               expanded=expanded, delayed_recall=delayed_recall,
+                                               unclassified_types=unclassified_types):
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
@@ -199,6 +200,11 @@ def add_depth_exposure(connection, run_id, states, expected_turns=None):
     return observed_turns
 
 
+def report_unclassified_message_types(counts):
+    print(f"Unclassified dungeon engine messages by native type (includes routine messages) "
+          f"{json.dumps(dict(sorted(counts.items())))}", flush=True)
+
+
 def register_ordinary_starts(connection, core=PILOT_CORE):
     path = ROOT / "evidence/ordinary-roster.json"
     roster = json.loads(path.read_text())
@@ -228,6 +234,7 @@ def import_pilot(connection, evidence, scratch, references, expanded_ordinary):
     cells = selected_cells(ledger)
     extracted = extract_pilot(evidence, scratch, cells)
     fang_prefixes = {}
+    unclassified_types = Counter() if expanded_ordinary else None
     for cell, line, arm, receipt in cells:
         seed = receipt["seed"]
         run_id = f"zoo-904-{arm}-{seed}"
@@ -266,11 +273,13 @@ def import_pilot(connection, evidence, scratch, references, expanded_ordinary):
         # Index the ordinary cohort, plus only the designated reference on the enabled arm.
         if arm == "ship":
             add_ordinary(connection, run_id, sources, messages, states, traces, reserved,
-                         summary["game_turns"], expanded_ordinary)
+                         summary["game_turns"], expanded_ordinary, unclassified_types=unclassified_types)
             if expanded_ordinary:
                 add_depth_exposure(connection, run_id, states, receipt["return_activity"]["sampled_dungeon_turns"])
     if fang_prefixes["ship"] != fang_prefixes["hopeless"]:
         raise ValueError("the Fang pair differs in keys, state or messages before the first choice")
+    if unclassified_types is not None:
+        report_unclassified_message_types(unclassified_types)
 
 
 def reviewed_message(messages, line, text):

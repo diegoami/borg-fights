@@ -1,4 +1,5 @@
 """Regression cases for native combat and flight evidence."""
+from collections import Counter
 from pathlib import Path
 import sys
 import unittest
@@ -8,6 +9,22 @@ from zoo_evidence import Message, State, completed_recall_waits, contact, ordina
 
 
 class OrdinaryEvidenceTest(unittest.TestCase):
+    def test_audit_counts_only_unclassified_engine_messages_in_scanned_dungeon_frames(self):
+        town = State("1,1", 0, 1, 0, 10, "")
+        dungeon = State("1,1", 2, 1, 1, 20, "")
+        states = [None, town, dungeon, dungeon, dungeon]
+        messages = [
+            Message(10, 1, 10, "You see a Torch.", 201),
+            Message(11, 2, 20, "You see a Torch.", 201),
+            Message(12, 3, 20, "You see a Torch.", 201),
+            Message(13, 3, 20, "# Combat note.", 0),
+            Message(14, 3, 20, "The cave spider bites you.", 201),
+            Message(15, 4, 20, "You enter a maze of up staircases.", 78),
+        ]
+        unclassified = Counter()
+        list(ordinary_episodes(messages, states, range(2, 3), 30, expanded=True, unclassified_types=unclassified))
+        self.assertEqual(unclassified, {201: 1})
+
     def test_explicit_threat_flight_requires_matching_engine_transition(self):
         note = Message(10, 1, 21, "# Leaving by the stairs: a monster in stair scum (danger 3, up).")
         arrival = Message(11, 2, 21, "You enter a maze of up staircases.", 78)

@@ -1,7 +1,7 @@
 {
   "suite": "classes-1800-200k",
   "catalogue_commit": "6d9eed720ea6c007f46b97117fd920d9a698c7b7",
-  "catalogue_sha256": "758521b77cc4ee2941ee14a642c6480fd806435213ff14b407824f8152ed0cd0",
+  "suites_sha256": "758521b77cc4ee2941ee14a642c6480fd806435213ff14b407824f8152ed0cd0",
   "start_count": 360,
   "starts": [
     {"ordinal": 1, "seed": 484985523, "race": "Human", "character_class": "Warrior"},

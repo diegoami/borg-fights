@@ -1,5 +1,5 @@
 """Import the ordinary births and original saved starts from Zoo #917."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 import json
 import re
@@ -10,6 +10,7 @@ from evidence import Evidence, digest, evidence_record
 from import_native import (
     PILOT_FILES, add_depth_exposure, add_ordinary, add_sources, extract_member,
     extract_native_members, insert, read_native_trace, register_ordinary_starts,
+    report_unclassified_message_types,
 )
 from zoo_evidence import (
     RECALL_ARRIVALS, json_rows, key_rows, message_rows, recall_destination_frame, recall_waits, state_rows,
@@ -80,7 +81,7 @@ def evaluate_messages(messages, states):
 
 
 def index_run(connection, run_id, start_id, identity, arm, sources, ledger, line, expected_turns=None, *,
-              saved_turn=None, saved_sha=None):
+              unclassified_types, saved_turn=None, saved_sha=None):
     settings = native_settings(sources["params"][1])
     enabled = int(arm == "ship")
     if settings.pop(SWITCH) != enabled or any(settings[key] != value for key, value in THRESHOLDS.items()):
@@ -121,11 +122,11 @@ def index_run(connection, run_id, start_id, identity, arm, sources, ledger, line
                engine_turn=message.turn, frame=message.frame, kind=kind, related_line=related_line,
                observed_state_line=state_line, text=message.text)
     add_ordinary(connection, run_id, sources, messages, states, traces, range(0), cap,
-                 expanded=True, delayed_recall=True)
+                 expanded=True, delayed_recall=True, unclassified_types=unclassified_types)
     return settings
 
 
-def index_births(connection, evidence, scratch):
+def index_births(connection, evidence, scratch, unclassified_types):
     ledger, ledger_path = evidence.source("zoo917-cells")
     with evidence_record("Zoo #917 ordinary receipt ledger"):
         receipts = list(json_rows(ledger_path))
@@ -170,7 +171,8 @@ def index_births(connection, evidence, scratch):
             identity = (seed, row["played_race"], row["played_class"])
             receipt = ledger, evidence.items["zoo917-cells"]["original_url"] + f"#L{line}"
             sampled_turns = row["return_activity"]["sampled_dungeon_turns"]
-            values = index_run(connection, run_id, str(seed), identity, arm, sources, receipt, line, sampled_turns)
+            values = index_run(connection, run_id, str(seed), identity, arm, sources, receipt, line, sampled_turns,
+                               unclassified_types=unclassified_types)
             pairs[seed][arm] = (*identity, values, *(hashes[role] for role in PAIR_STREAMS))
     verify_pair_identity(pairs)
     register_ordinary_starts(connection, CORE)
@@ -182,7 +184,7 @@ def verify_pair_identity(pairs):
             raise ValueError(f"Zoo #917 {start_id}: paired identity, settings or observed streams differ")
 
 
-def index_saved_starts(connection, evidence, scratch):
+def index_saved_starts(connection, evidence, scratch, unclassified_types):
     _, roster_path = evidence.source("zoo917-saved-cohort")
     roster = json.loads(roster_path.read_text(encoding="utf-8"))
     if roster["source"] != CORE or roster["turn_budget"] != 150000:
@@ -218,7 +220,8 @@ def index_saved_starts(connection, evidence, scratch):
                     identity = (case["seed"], case["race"], case["class"])
                     receipt = (ledger, evidence.items[artifact_id]["original_url"])
                     values = index_run(connection, run_id, name, identity, arm, sources, receipt, line,
-                                       saved_turn=case["turn"], saved_sha=case["save_sha256"])
+                                       unclassified_types=unclassified_types, saved_turn=case["turn"],
+                                       saved_sha=case["save_sha256"])
                     pairs[name][arm] = (values, *(digest(sources[role][1]) for role in PAIR_STREAMS))
     if len(cases) != 5 or pairs.keys() != cases.keys():
         raise ValueError("Zoo #917 does not cover the five original saved starts")
@@ -227,5 +230,7 @@ def index_saved_starts(connection, evidence, scratch):
 
 def import_zoo917(connection, scratch, cache, manifest):
     evidence = Evidence(manifest, cache, connection)
-    index_births(connection, evidence, scratch / "births")
-    index_saved_starts(connection, evidence, scratch / "saved")
+    unclassified_types = Counter()
+    index_births(connection, evidence, scratch / "births", unclassified_types)
+    index_saved_starts(connection, evidence, scratch / "saved", unclassified_types)
+    report_unclassified_message_types(unclassified_types)
