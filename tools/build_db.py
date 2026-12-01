@@ -29,13 +29,15 @@ def load_rows(connection, directory, table):
                 raise ValueError(f"{path}:{number}: {error}") from error
 
 
-def build(output, inputs=None, evidence=None, manifest=None):
+def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=False):
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "build.sqlite"
         connection = sqlite3.connect(candidate)
         try:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.executescript((ROOT / "db/schema.sql").read_text(encoding="utf-8"))
+            if expanded_ordinary:
+                connection.executescript((ROOT / "db/ordinary_schema.sql").read_text(encoding="utf-8"))
             with connection:
                 if inputs is not None:
                     for table in TABLES:
@@ -43,7 +45,7 @@ def build(output, inputs=None, evidence=None, manifest=None):
                 if evidence is not None:
                     from import_native import import_native
 
-                    import_native(connection, Path(scratch), evidence, manifest)
+                    import_native(connection, Path(scratch), evidence, manifest, expanded_ordinary)
                 validate(connection)
             if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("SQLite integrity check failed")
@@ -85,9 +87,12 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inputs", type=Path, help="directory with one JSONL file per table")
     mode.add_argument("--pilot", action="store_true", help="build the pinned reference and zoo evidence")
+    parser.add_argument("--ordinary-v2", action="store_true", help="use expanded ordinary encounter detection with --pilot")
     parser.add_argument("--cache", type=Path, help="directory for verified evidence downloads")
     parser.add_argument("--manifest", type=Path, default=ROOT / "evidence/manifest.json")
     args = parser.parse_args()
+    if args.ordinary_v2 and not args.pilot:
+        parser.error("--ordinary-v2 requires --pilot")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     evidence = (args.cache or args.output.parent / "evidence") if args.pilot else None
-    build(args.output, args.inputs, evidence, args.manifest)
+    build(args.output, args.inputs, evidence, args.manifest, args.ordinary_v2)

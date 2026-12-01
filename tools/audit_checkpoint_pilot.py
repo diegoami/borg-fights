@@ -1,6 +1,5 @@
 """Audit capture parity and select pre-contact snapshots from native pilot runs."""
 import argparse
-from dataclasses import asdict
 import json
 from pathlib import Path
 
@@ -21,6 +20,10 @@ def read_json(path):
 
 def identify(path):
     return {"sha256": digest(path), "bytes": path.stat().st_size}
+
+
+def describe_message(message):
+    return {field: getattr(message, field) for field in ("line", "frame", "turn", "text")}
 
 
 def audit_pair(path, run, cadence, build):
@@ -102,8 +105,8 @@ def select_samples(path, points, terminal_turn, plan):
             "depth": state.depth,
             "level_visit": state.visit,
             "participants": participants,
-            "contact": asdict(first),
-            "decisive_event": asdict(result),
+            "contact": describe_message(first),
+            "decisive_event": describe_message(result),
         }
 
     sample_rows = [sample for sample in samples.values() if sample is not None]

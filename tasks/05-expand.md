@@ -1,5 +1,7 @@
 # Grow the ordinary fight library from 18 to 90 to 360 starts
 
+The [ordinary coverage baseline](../docs/ordinary-cohort.md) includes the pinned roster through start 360, the corrected historical 18-start index, and the evidence gap for the larger tiers and the replacement Zoo pilot.
+
 Use the zoo classes-1800-200k suite. The first 18 starts validate reconstruction. Add starts 19–90 and 91–360 without counting a birth twice. Keep all shipped encounters, including routine fights and unresolved encounters.
 
 - Report independent lives, observed fights and dungeon turns by class and depth, missing or partial runs, and counts of horde and Recall-pending fights.

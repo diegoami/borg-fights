@@ -9,7 +9,7 @@ import zipfile
 
 from evidence import Evidence, evidence_record, open_text
 from zoo_evidence import (
-    Message, decision_for_frame, json_rows, key_rows,
+    Message, completed_recall_waits, decision_for_frame, json_rows, key_rows,
     message_rows, ordinary_episodes, ordinary_outcome, rankings, state_rows, trace_rows,
     trace_state, traces_in_window,
 )
@@ -101,7 +101,7 @@ def extract_pilot(evidence, scratch, cells):
     return extracted
 
 
-def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn):
+def add_ordinary(connection, run_id, sources, messages, states, traces, reserved, terminal_turn, expanded=False):
     source_id = sources["messages"][0]
 
     def report_unconfirmed_exit(message, depth, next_depth):
@@ -112,8 +112,9 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
         )
 
     starts = sorted(traces)
+    waits = list(completed_recall_waits(messages)) if expanded else []
     for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn,
-                                               report_unconfirmed_exit):
+                                               report_unconfirmed_exit, expanded=expanded):
         first = episode[0][2]
         state = states[first.frame]
         last = terminal[1] if terminal else episode[-1][2]
@@ -134,7 +135,7 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
                last_think=last_think, first_engine_turn=min(first.turn, encounter_traces[0][1]["turn"])
                if encounter_traces else first.turn, outcome_turn=outcome_turn, depth=state.depth,
                character_level=state.level, outcome=outcome, escape_method=escape,
-               boundary="observed_exchange", participants=encode(participants),
+               boundary="observed_exchange_v2" if expanded else "observed_exchange", participants=encode(participants),
                evidence_ref=f"{source_id} lines {first.line}-{last.line}")
         fight_starts = [trace[2] for trace in encounter_traces]
         events = [(kind, message) for kind, _, message in episode]
@@ -156,9 +157,50 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
                          reply="\n".join(replies) if replies else None)
         for kind, message in events:
             add_event(connection, fight_id, source_id, message, kind, linked.get(message.line))
+        end = outcome_message or last
+        for charged, arrived in waits:
+            if charged.line < end.line and first.line <= arrived.line:
+                insert(connection, "ordinary_recall_overlap", fight_id=fight_id, source_id=source_id,
+                       charged_line=charged.line, arrival_line=arrived.line,
+                       charged_turn=charged.turn, arrival_turn=arrived.turn)
 
 
-def import_pilot(connection, evidence, scratch, references):
+def add_depth_exposure(connection, run_id, states, expected_turns):
+    elapsed = Counter({state.depth: 0 for state in states[1:] if state.depth > 0})
+    for previous, current in zip(states[1:], states[2:]):
+        if previous.depth > 0:
+            elapsed[previous.depth] += max(0, current.turn - previous.turn)
+    if sum(elapsed.values()) != expected_turns:
+        raise ValueError(f"{run_id}: per-depth turns differ from the Zoo dungeon-turn receipt")
+    connection.executemany("INSERT INTO ordinary_depth_exposure VALUES (?, ?, ?)",
+                           ((run_id, depth, ticks) for depth, ticks in sorted(elapsed.items())))
+
+
+def register_ordinary_starts(connection):
+    path = ROOT / "evidence/ordinary-roster.json"
+    roster = json.loads(path.read_text())
+    starts = roster["starts"]
+    if len(starts) != 360 or [start["ordinal"] for start in starts] != list(range(1, 361)):
+        raise ValueError(f"{path}: invalid ordinary suite roster")
+    indexed = {}
+    for seed, race, cls, run_id, revision in connection.execute("""
+        SELECT seed, race, character_class, run_id, core_commit
+        FROM run WHERE classification = 'ordinary_pilot' AND arm = 'ship'
+    """):
+        if revision != PILOT_CORE or seed in indexed:
+            raise ValueError(f"{run_id}: wrong specimen or repeated ordinary birth")
+        indexed[seed] = race, cls, run_id
+    expected = {start["seed"] for start in starts[:18]}
+    if indexed.keys() != expected:
+        raise ValueError("the reviewed Zoo pilot does not cover exactly starts 1–18")
+    for start in starts:
+        run = indexed.get(start["seed"])
+        if run and run[:2] != (start["race"], start["character_class"]):
+            raise ValueError(f"{run[2]}: Zoo race or class differs from the pinned suite")
+        insert(connection, "ordinary_start", **start, run_id=run[2] if run else None)
+
+
+def import_pilot(connection, evidence, scratch, references, expanded_ordinary):
     ledger_id, ledger = evidence.source("pilot-cells")
     cells = selected_cells(ledger)
     extracted = extract_pilot(evidence, scratch, cells)
@@ -215,7 +257,10 @@ def import_pilot(connection, evidence, scratch, references):
             reserved = add_fang(connection, run_id, sources, states, messages, reviewed, reference)
         # Index the ordinary cohort, plus only the designated reference on the enabled arm.
         if arm == "ship":
-            add_ordinary(connection, run_id, sources, messages, states, traces, reserved, summary["game_turns"])
+            add_ordinary(connection, run_id, sources, messages, states, traces, reserved,
+                         summary["game_turns"], expanded_ordinary)
+            if expanded_ordinary:
+                add_depth_exposure(connection, run_id, states, receipt["return_activity"]["sampled_dungeon_turns"])
     if fang_prefixes["ship"] != fang_prefixes["hopeless"]:
         raise ValueError("the Fang pair differs in keys, state or messages before the first choice")
 
@@ -592,11 +637,13 @@ def import_advanced_receipts(connection, evidence, scratch, cohort, cohort_id, c
                        verification_ref=f"{ledger_id} line {line}; local logs matched for turns < {horizon}")
 
 
-def import_native(connection, scratch, cache, manifest):
+def import_native(connection, scratch, cache, manifest, expanded_ordinary=False):
     evidence = Evidence(manifest, cache, connection)
     references = json.loads((ROOT / "evidence/references.json").read_text())
     with evidence_record("Zoo pilot"):
-        import_pilot(connection, evidence, scratch / "pilot", references)
+        import_pilot(connection, evidence, scratch / "pilot", references, expanded_ordinary)
+        if expanded_ordinary:
+            register_ordinary_starts(connection)
     with evidence_record("kobold smoke"):
         import_smoke(connection, evidence, scratch / "smoke", references["smoke"])
     with evidence_record("original Mage recording or reload"):
