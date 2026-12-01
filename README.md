@@ -1,31 +1,35 @@
 # borg-fights
 
-A searchable library of Angband Borg fights. Each record links a recorded decision to the action the game executed and to the outcome of the encounter. Track the work in [tasks](tasks/).
+A SQLite library of recorded Angband Borg fights. Follow a fight to the core decision, the queued keys, and the engine messages or state that establish the outcome.
 
-## Build the database
+## Build and query
 
-The schema and the Python builder live in this repository. Python 3 and SQLite with JSON functions are required. From the repository root, create an empty database with:
-
-```sh
-mkdir -p build
-python3 tools/build_db.py build/fights.sqlite
-```
-
-To import normalized evidence, supply a directory containing four UTF-8 JSON Lines files: `run.jsonl`, `checkpoint.jsonl`, `fight.jsonl`, and `decision.jsonl`. An empty file means zero observations for that table. Each line is a JSON object with column names from [the schema](db/schema.sql). Omit unavailable optional fields or set them to null. JSON-valued SQL text columns take serialized JSON strings. A successful build replaces the output file. On import failure an existing output is preserved.
+From a clean checkout, with Python 3.11+ and SQLite 3.38+ with JSON functions:
 
 ```sh
-python3 tools/build_db.py build/fights.sqlite --inputs normalized/
+python3 tools/build_db.py build/fights.sqlite --pilot
+python3 tools/query_db.py build/fights.sqlite queries/fang.sql
 ```
 
-The [native import task](tasks/03-ingest.md) covers converting zoo receipts, messages and core traces to this format and publishing the first populated release.
+The build downloads about 320 MiB of hash-pinned evidence into `build/evidence/` and needs about 2.5 GiB of temporary disk space. Reruns reuse verified downloads. Point `--cache` at a prepopulated directory to build offline. The [manifest](evidence/manifest.json) records the filename, original URL, retained URL, exact revision, SHA-256, size and coverage of every input.
 
-## Evidence and storage
+The Fang query reports the initial action, observed supplies spent, fight outcome and later Recall arrival. Its source URLs, archive member paths and one-based line numbers locate the original decision and terminal message. For the entire reviewed timeline and the source of each observation:
 
-- **Runs** identify the specimen, settings, arm, receipt, starting seed or save, and completeness. Use complete ordinary births for frequency estimates. Keep selected saves, constructed cases and smoke runs separately identifiable.
-- **Fights** use an ID derived from run/arm, level visit and first-contact think. An escape records its method. Preserve unresolved encounters and link to original turns.
-- **Decisions** distinguish pre-action observations, winning branch, queued input, executed action and reply. A missing field is unknown. A control on the same seed can face a different encounter after divergence.
-- **Checkpoints** identify a pre-contact native save and, where available, a matching Borg state. Record whether unchanged play reproduces the original decisions and engine outcomes. A fresh-memory reload is a reconstruction unless a reference comparison establishes parity for a stated window.
+```sh
+python3 tools/query_db.py build/fights.sqlite queries/reference_turns.sql --case fang
+python3 tools/query_db.py build/fights.sqlite queries/reference_events.sql --case fang
+python3 tools/query_db.py build/fights.sqlite queries/coverage.sql
+```
 
-Zoo owns execution receipts. Cemetery owns its death investigations. Planned releases here distribute the derived SQLite database, checksum manifests and retained evidence. Share immutable references to existing saves; replay from copies. Raw saves and generated databases belong in evidence storage or release assets.
+Use `kobold` or `mage` as `--case` for the other references. In an archive, open the exact member printed by the query. For a compressed standalone file or member, line numbers refer to the decompressed text. `run_sources` lists receipts, settings, state, keys and trace files with their hashes.
 
-[Originating investigation](https://github.com/diegoami/borg-reborn-rs/issues/1678#issuecomment-7320388422) · [Zoo pilot and late-game follow-up](https://github.com/diegoami/borg-zoo/issues/904)
+Run the original empty build with `python3 tools/build_db.py build/empty.sqlite`. To supply normalized evidence, use `--inputs DIRECTORY` with `run.jsonl`, `checkpoint.jsonl`, `fight.jsonl` and `decision.jsonl`. Use column names from the [schema](db/schema.sql) and serialized JSON strings for JSON-valued SQL fields. Omit unknown optional fields or set them to null. The importer validates a temporary database and replaces the target only on success.
+
+## Evidence and coverage
+
+- [Three reference encounters](docs/reference-fights.md) documents Fang, the kobold smoke regression, and the original DL12 Mage death.
+- [Coverage and evidence mapping](docs/coverage.md) defines the ordinary encounter boundaries and documents evidence gaps.
+- [Five late-game saves](docs/checkpoints.md) records the native load and reconstruction checks.
+- [Versioned SQLite and evidence assets](https://github.com/diegoami/borg-fights/releases/tag/fight-library-v0.1.0) links to the versioned Git LFS evidence snapshot. Zoo and Cemetery own the original records.
+
+The [tasks](tasks/) track later cohort expansion, checkpoint capture, and rule evaluation.

@@ -1,0 +1,493 @@
+{
+  "fang": {
+    "ship": {
+      "contact": [42186, "Creating a monster 'Fang"],
+      "terminal": [42199, "maze of up staircases"],
+      "outcome": "escaped",
+      "escape_method": "stairs",
+      "decisions": [
+        {
+          "think": 8356,
+          "key_start": 19215,
+          "action": "Ascend stairs",
+          "events": [
+            ["branch", 42189, "not winning (#759)"],
+            ["branch", 42195, "HP:18/18"],
+            ["branch", 42196, "Standing on up-stairs"],
+            ["branch", 42198, "Leaving via up stairs"],
+            ["escape", 42199, "maze of up staircases"]
+          ],
+          "branch": "scary-monster flight via up stairs",
+          "pre_action": {
+            "hp": 18,
+            "max_hp": 18,
+            "danger": 12,
+            "on_up_stairs": true
+          },
+          "cost": {}
+        }
+      ]
+    },
+    "hopeless": {
+      "contact": [42186, "Creating a monster 'Fang"],
+      "terminal": [42420, "You have slain Fang"],
+      "follow_up": [42432, "yanked upwards"],
+      "outcome": "won",
+      "decisions": [
+        {
+          "think": 8356,
+          "key_start": 19217,
+          "action": "Read Word of Recall",
+          "events": [
+            ["branch", 42189, "not winning (#759)"],
+            ["branch", 42195, "HP:18/18"],
+            ["branch", 42196, "Standing on up-stairs"],
+            ["branch", 42198, "Refusing flight Recall"],
+            ["branch", 42200, "forecast refuses: overridden"],
+            ["effect", 42201, "air about you becomes charged"],
+            ["effect", 42202, "no more Scrolls of Word of Recall"],
+            ["reply", 42203, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42204, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / optimistic race loss / Recall forecast override",
+          "pre_action": {
+            "hp": 18,
+            "max_hp": 18,
+            "danger": 12,
+            "on_up_stairs": true
+          },
+          "cost": {
+            "Word of Recall scroll": 1
+          }
+        },
+        {
+          "think": 8357,
+          "key_start": 19226,
+          "action": "Read Phase Door",
+          "events": [
+            ["branch", 42213, "HP:13/18"],
+            ["branch", 42216, "surrounded (1 adjacent, 0 free), Phase Door"],
+            ["effect", 42217, "8 Scrolls of Phase Door"]
+          ],
+          "branch": "hopeless fight / Recall pending / surrounded",
+          "movement": [19227, 19228],
+          "pre_action": {
+            "hp": 13,
+            "max_hp": 18,
+            "adjacent": 1,
+            "free_grids": 0
+          },
+          "cost": {
+            "Phase Door scroll": 1
+          }
+        },
+        {
+          "think": 8358,
+          "key_start": 19229,
+          "action": null,
+          "events": [
+            ["branch", 42219, "Resting for Recall"]
+          ]
+        },
+        {
+          "think": 8359,
+          "key_start": 19234,
+          "action": "Step away",
+          "events": [
+            ["branch", 42226, "Retreating to"],
+            ["reply", 42227, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "caution retreat",
+          "movement": [19234, 19235]
+        },
+        {
+          "think": 8360,
+          "key_start": 19236,
+          "action": "Quaff Cure Serious Wounds",
+          "events": [
+            ["branch", 42237, "Recall pending: cure at"],
+            ["effect", 42238, "You feel"],
+            ["effect", 42239, "Cure Serious Wounds"],
+            ["reply", 42240, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42241, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Serious Wounds potion": 1
+          }
+        },
+        {
+          "think": 8361,
+          "key_start": 19241,
+          "action": "Step away",
+          "events": [
+            ["branch", 42251, "Retreating to"]
+          ],
+          "branch": "caution retreat",
+          "movement": [19241, 19242]
+        },
+        {
+          "think": 8362,
+          "key_start": 19242,
+          "action": null,
+          "events": [
+            ["branch", 42255, "safe, holding"],
+            ["reply", 42256, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / hold"
+        },
+        {
+          "think": 8363,
+          "key_start": 19244,
+          "action": "Quaff Cure Serious Wounds",
+          "events": [
+            ["branch", 42265, "Recall pending: cure at"],
+            ["effect", 42266, "You feel"],
+            ["effect", 42267, "Cure Serious Wounds"],
+            ["reply", 42268, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42270, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Serious Wounds potion": 1
+          }
+        },
+        {
+          "think": 8364,
+          "key_start": 19249,
+          "action": "Step away",
+          "events": [
+            ["branch", 42280, "Retreating to"],
+            ["reply", 42281, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "caution retreat",
+          "movement": [19249, 19250]
+        },
+        {
+          "think": 8365,
+          "key_start": 19251,
+          "action": "Quaff Cure Light Wounds",
+          "events": [
+            ["branch", 42291, "Recall pending: cure at"],
+            ["effect", 42292, "You feel"],
+            ["effect", 42293, "Cure Light Wounds"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Light Wounds potion": 1
+          }
+        },
+        {
+          "think": 8366,
+          "key_start": 19254,
+          "action": "Step away",
+          "events": [
+            ["branch", 42299, "Retreating to"],
+            ["reply", 42300, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "caution retreat",
+          "movement": [19254, 19255]
+        },
+        {
+          "think": 8367,
+          "key_start": 19256,
+          "action": "Melee miss",
+          "events": [
+            ["action", 42316, "You miss Fang"],
+            ["reply", 42317, "Fang, Farmer Maggot's Dog,"]
+          ]
+        },
+        {
+          "think": 8368,
+          "key_start": 19260,
+          "action": "Melee hit",
+          "events": [
+            ["action", 42333, "You hit Fang"],
+            ["reply", 42334, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42335, "Fang, Farmer Maggot's Dog,"]
+          ]
+        },
+        {
+          "think": 8369,
+          "key_start": 19264,
+          "action": "Quaff Cure Light Wounds",
+          "events": [
+            ["branch", 42347, "Recall pending: cure at"],
+            ["effect", 42348, "You feel"],
+            ["effect", 42349, "Cure Light Wounds"],
+            ["reply", 42350, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42351, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Light Wounds potion": 1
+          }
+        },
+        {
+          "think": 8370,
+          "key_start": 19269,
+          "action": "Melee miss",
+          "events": [
+            ["action", 42367, "You miss Fang"],
+            ["reply", 42368, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42369, "Fang, Farmer Maggot's Dog,"]
+          ]
+        },
+        {
+          "think": 8371,
+          "key_start": 19274,
+          "action": "Quaff Cure Light Wounds",
+          "events": [
+            ["branch", 42381, "Recall pending: cure at"],
+            ["effect", 42382, "You feel"],
+            ["effect", 42383, "Cure Light Wounds"],
+            ["reply", 42384, "Fang, Farmer Maggot's Dog,"],
+            ["reply", 42385, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Light Wounds potion": 1
+          }
+        },
+        {
+          "think": 8372,
+          "key_start": 19279,
+          "action": "Quaff Cure Light Wounds",
+          "events": [
+            ["branch", 42395, "Recall pending: cure at"],
+            ["effect", 42396, "You feel"],
+            ["effect", 42397, "Cure Light Wounds"],
+            ["reply", 42398, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / cure",
+          "cost": {
+            "Cure Light Wounds potion": 1
+          }
+        },
+        {
+          "think": 8373,
+          "key_start": 19283,
+          "action": null,
+          "events": [
+            ["branch", 42404, "safe, holding"],
+            ["reply", 42405, "Fang, Farmer Maggot's Dog,"]
+          ],
+          "branch": "hopeless fight / Recall pending / hold"
+        },
+        {
+          "think": 8374,
+          "key_start": 19285,
+          "action": "Melee hit",
+          "events": [
+            ["action", 42419, "You hit Fang"],
+            ["kill", 42420, "You have slain Fang"]
+          ]
+        },
+        {
+          "think": 8375,
+          "key_start": 19290,
+          "action": "Rest until Recall resolves",
+          "events": [
+            ["branch", 42430, "Hopeless fight over"],
+            ["branch", 42431, "Resting for Recall"],
+            ["escape", 42432, "yanked upwards"]
+          ]
+        }
+      ]
+    }
+  },
+  "mage": [
+    {
+      "think": 132454,
+      "action": "Read Word of Recall",
+      "branch": "leave level / restock via Recall",
+      "pre_action": {
+        "hp": 47,
+        "max_hp": 71,
+        "sp": 1,
+        "danger": 2000,
+        "nearby_monsters": 8,
+        "safe_grids": 2
+      },
+      "cost": {
+        "Word of Recall scroll": 1
+      },
+      "events": [
+        ["contact", 1831, "(8/2)"],
+        ["branch", 1832, "HP:47/71"],
+        ["branch", 1834, "return via recall (plan 9): restock"],
+        ["effect", 1840, "air about you becomes charged"],
+        ["effect", 1841, "6 Scrolls of Word of Recall"],
+        ["reply", 1842, "misses you"],
+        ["reply", 1843, "misses you"]
+      ]
+    },
+    {
+      "think": 132455,
+      "action": "Cast Magic Missile",
+      "cost": null,
+      "events": [
+        ["branch", 1870, "Casting Magic Missile"],
+        ["effect", 1872, "screams in pain"],
+        ["effect", 1873, "flees in terror"],
+        ["reply", 1874, "hits you"]
+      ]
+    },
+    {
+      "think": 132456,
+      "action": "Fire Wand of Magic Missile",
+      "cost": {
+        "Magic Missile wand charge": 1
+      },
+      "events": [
+        ["branch", 1899, "Aiming Wand of Magic Missile (5 charges)"],
+        ["effect", 1901, "4 charges remaining"],
+        ["effect", 1902, "screams in agony"],
+        ["reply", 1904, "hits you"],
+        ["reply", 1905, "hits you"],
+        ["reply", 1906, "hits you"],
+        ["reply", 1907, "hits you"]
+      ]
+    },
+    {
+      "think": 132457,
+      "action": "Throw Flask of oil",
+      "cost": {
+        "Flask of oil": 1
+      },
+      "events": [
+        ["branch", 1937, "Throwing painful object"],
+        ["effect", 1939, "Flask of oil hits the snaga"],
+        ["kill", 1940, "snaga dies"],
+        ["effect", 1941, "2 Flasks of oil"],
+        ["reply", 1943, "hits you"],
+        ["reply", 1944, "misses you"],
+        ["reply", 1945, "fires a small arrow"],
+        ["reply", 1946, "hits you"]
+      ]
+    },
+    {
+      "think": 132458,
+      "action": "Fire Wand of Magic Missile",
+      "cost": {
+        "Magic Missile wand charge": 1
+      },
+      "pre_action": {
+        "hp": 8,
+        "max_hp": 71,
+        "sp": 0,
+        "danger": 2000,
+        "nearby_monsters": 12,
+        "safe_grids": 0,
+        "target_hp": 43
+      },
+      "events": [
+        ["contact", 1979, "(12/0)"],
+        ["branch", 1980, "HP:8/71"],
+        ["contact", 1982, "43 Hit Points"],
+        ["branch", 1983, "Aiming Wand of Magic Missile (4 charges)"],
+        ["effect", 1985, "3 charges remaining"],
+        ["effect", 1986, "cries out in pain"],
+        ["reply", 1987, "hits you"],
+        ["reply", 1988, "hits you"],
+        ["reply", 1989, "misses you"],
+        ["reply", 1990, "hits you"],
+        ["death", 1991, "You die."]
+      ]
+    }
+  ],
+  "smoke": {
+    "on": {
+      "terminal": [138, "You die."],
+      "contact": [53, "Facing kobold"],
+      "decisions": [
+        {
+          "think": 2,
+          "key_start": 5,
+          "action": "Melee hit",
+          "events": [
+            ["action", 55, "You hit the kobold"],
+            ["reply", 56, "hits you"]
+          ]
+        },
+        {
+          "think": 3,
+          "key_start": 10,
+          "action": "Read Word of Recall",
+          "events": [
+            ["branch", 61, "3.000 turns to kill"],
+            ["branch", 65, "HP:7/8"],
+            ["branch", 70, "forecast refuses: overridden"],
+            ["effect", 71, "Nothing happens."],
+            ["effect", 72, "no more Scrolls of Word of Recall"],
+            ["reply", 73, "kobold hits you."]
+          ],
+          "branch": "hopeless fight / optimistic race loss / Recall forecast override",
+          "pre_action": {
+            "hp": 7,
+            "max_hp": 8,
+            "sp": 2,
+            "danger": 20
+          },
+          "cost": {
+            "Word of Recall scroll": 1
+          }
+        },
+        {
+          "think": 4,
+          "action": null,
+          "events": []
+        },
+        {
+          "think": 5,
+          "action": null,
+          "events": []
+        },
+        {
+          "think": 6,
+          "key_start": 37,
+          "action": "Melee miss",
+          "events": [
+            ["action", 135, "You miss the kobold"],
+            ["reply", 137, "hits you"],
+            ["death", 138, "You die."]
+          ]
+        }
+      ]
+    },
+    "off": {
+      "terminal": [96, "The kobold dies."],
+      "contact": [53, "Facing kobold"],
+      "decisions": [
+        {
+          "think": 2,
+          "key_start": 5,
+          "action": "Melee hit",
+          "events": [
+            ["action", 55, "You hit the kobold"],
+            ["reply", 56, "hits you"]
+          ]
+        },
+        {
+          "think": 3,
+          "action": "Cast Magic Missile",
+          "events": [
+            ["branch", 65, "HP:7/8"],
+            ["branch", 67, "Refusing flight Recall"],
+            ["branch", 72, "Casting Magic Missile"],
+            ["effect", 74, "screams in agony"],
+            ["reply", 75, "hits you"]
+          ]
+        },
+        {
+          "think": 4,
+          "action": "Cast Magic Missile",
+          "events": [
+            ["branch", 92, "Casting Magic Missile"],
+            ["kill", 96, "The kobold dies."]
+          ]
+        }
+      ]
+    }
+  }
+}

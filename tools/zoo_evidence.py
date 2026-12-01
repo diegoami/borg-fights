@@ -1,0 +1,215 @@
+"""Decode the native zoo logs without conflating the core queue and the engine."""
+from bisect import bisect_right
+from collections import defaultdict
+from dataclasses import dataclass
+import json
+import re
+
+from evidence import evidence_record, open_text
+
+DEPTH = re.compile(r"^\d+ (\S+) d(\d+)/\d+ hp\S+ sp\S+ f\S+ au\S+ xp\S+ lv(\d+)")
+TARGET = re.compile(r"^# (?:Targeting (.+?) who has |Facing (.+?) at \()")
+PROJECTILE = re.compile(r"^Your .+? (?:hits|misses) (.+?)\.")
+RANGED_REPLY = re.compile(r"^(.+?)[,]? (?:fires an? (?:small |large )?(?:arrow|bolt|shot)|casts a spell at you)\b")
+HIT = re.compile(r"^You (?:hit|miss|bite|claw|slash|punch|kick|strike|shoot|smite) (.+?)\.")
+REPLY = re.compile(r"^(.+?)[,]? (?:hits|bites|claws|touches|kicks|punches|stings|butts|crushes|engulfs|crawls on|misses|gazes at|drools on) you\b")
+KILL = re.compile(r"^(?:You have (?:slain|killed|destroyed) (.+?)|(.+?) (?:dies|is destroyed))\.")
+LEVEL_EXIT = re.compile(r"^You (?:enter a maze of (?:up|down) staircases|feel yourself yanked (?:upwards|downwards))")
+ATTACK = re.compile(r"^# Performing attack type ([1-9]\d*)\b")
+TRACE_VERSIONS = {"borg-reborn-rs/core-trace@1", "borg-reborn-rs/core-trace@2"}
+
+
+@dataclass(frozen=True)
+class Message:
+    line: int
+    frame: int
+    turn: int
+    text: str
+
+    @property
+    def borg(self):
+        return self.text.startswith("#")
+
+
+@dataclass(frozen=True)
+class State:
+    grid: str
+    depth: int
+    level: int
+    visit: int
+    turn: int
+    raw: str
+
+
+def message_rows(path):
+    with open_text(path) as stream:
+        for line, raw in enumerate(stream, 1):
+            frame, turn, _, *content = raw.rstrip("\n").split(" ", 3)
+            yield Message(line, int(frame), int(turn), content[0] if content else "")
+
+
+def json_rows(path):
+    with open_text(path) as stream:
+        for line, raw in enumerate(stream, 1):
+            try:
+                row = json.loads(raw)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"{path}:{line}: {error.msg}") from error
+            if not isinstance(row, dict):
+                raise ValueError(f"{path}:{line}: expected a JSON object")
+            yield line, row
+
+
+def state_rows(path):
+    states = [None]
+    visit = 0
+    previous_depth = 0
+    with open_text(path) as stream:
+        for line, raw in enumerate(stream, 1):
+            match = DEPTH.match(raw)
+            if not match:
+                raise ValueError(f"{path}:{line}: unknown state log format")
+            grid, depth, level = match.groups()
+            depth = int(depth)
+            if depth and depth != previous_depth:
+                visit += 1
+            states.append(State(grid, depth, int(level), visit if depth else 0,
+                                int(raw.split(maxsplit=1)[0]), raw.rstrip()))
+            previous_depth = depth
+    return states
+
+
+def key_rows(path):
+    keys = [(0, None)]
+    with open_text(path) as stream:
+        for raw in stream:
+            turn, _, key, _ = raw.split()
+            keys.append((int(turn), int(key, 16)))
+    return keys
+
+
+def trace_rows(path, states=None, keys=None, forced=None):
+    """Align only unique consumed queue matches. A pinned reviewed span can resolve a tie."""
+    if forced is None:
+        forced = {}
+    frames_by_start = defaultdict(list)
+    if keys:
+        for frame, (turn, key) in enumerate(keys[1:], 1):
+            frames_by_start[turn, states[frame].depth, key].append(frame)
+    previous = 0
+    for line, row in json_rows(path):
+        with evidence_record(f"{path}:{line}"):
+            think, schema, turn, depth = (row[field] for field in ("think", "schema", "turn", "depth"))
+            if think <= previous or schema not in TRACE_VERSIONS:
+                raise ValueError(f"{path}:{line}: unexpected trace sequence or version")
+            queue = [key for key in row["keys"] if key != 57344]
+        previous = think
+        start, end = None, None
+        if keys and queue:
+            matches = []
+            for frame in frames_by_start[turn, depth, queue[0]]:
+                current = frame
+                for index, key in enumerate(queue):
+                    while current < len(keys) and keys[current][1] == 57344:
+                        current += 1
+                    if current >= len(keys) or keys[current][1] != key:
+                        break
+                    if states[current].visit != states[frame].visit:
+                        break
+                    if index == len(queue) - 1:
+                        matches.append((frame, current))
+                    current += 1
+            if think in forced:
+                target = forced[think]
+                matches = [pair for pair in matches if pair[0] == target]
+                if not matches:
+                    raise ValueError(f"{path}:{line}: reviewed queue span does not match keys")
+            if len(matches) == 1:
+                start, end = matches[0]
+        yield line, row, start, end
+
+
+def monster(match):
+    return next(group.lower().removeprefix("the ").removeprefix("an ").removeprefix("a ")
+                for group in match.groups() if group is not None)
+
+
+def contact(message):
+    for pattern, kind in ((TARGET, "contact"), (HIT, "action"), (PROJECTILE, "action"),
+                          (REPLY, "reply"), (RANGED_REPLY, "reply"), (KILL, "kill")):
+        if match := pattern.match(message.text):
+            return kind, monster(match)
+    if ATTACK.match(message.text):
+        return "action", None
+    return None, None
+
+
+def ordinary_episodes(messages, states, reserved, terminal_turn, unconfirmed_exit=None):
+    """Group observed dungeon exchanges within one visit and a 30-tick contact gap."""
+    episode = []
+    previous_visit = None
+    previous_turn = None
+    for message in messages:
+        frame = message.frame
+        if not 0 < frame < len(states) or frame in reserved:
+            if episode:
+                yield episode, None
+                episode = []
+            continue
+        state = states[frame]
+        if episode and (state.visit != previous_visit or message.turn - previous_turn > 30):
+            yield episode, None
+            episode = []
+        if not state.depth:
+            continue
+        if episode and message.text == "You die.":
+            if message.turn == terminal_turn:
+                yield episode, ("death", message)
+                episode = []
+            continue
+        if episode and LEVEL_EXIT.match(message.text):
+            next_depth = states[frame + 1].depth if frame + 1 < len(states) else None
+            if next_depth is not None and next_depth != state.depth:
+                yield episode, ("escape", message)
+                episode = []
+            elif unconfirmed_exit is not None:
+                unconfirmed_exit(message, state.depth, next_depth)
+            continue
+        kind, name = contact(message)
+        if kind:
+            episode.append((kind, name, message))
+            previous_visit, previous_turn = state.visit, message.turn
+    if episode:
+        yield episode, None
+
+
+def trace_state(row):
+    fields = ("depth", "context", "hp", "max_hp", "sp", "max_sp",
+              "healing_potions", "danger", "avoidance", "goals", "trip_id", "acted")
+    return {key: row[key] for key in fields if key in row}
+
+
+def rankings(row, location="core trace"):
+    invocations = row.get("attacks")
+    if not invocations:
+        return invocations, None
+    with evidence_record(location):
+        last = invocations[-1]
+        winner_id = last["winner"]
+        if winner_id is None:
+            return invocations, None
+        for candidate in last["candidates"]:
+            if candidate["attack_id"] == winner_id:
+                return invocations, candidate["attack_name"]
+        raise ValueError(f"{location}: winning attack {winner_id!r} is missing from its candidates")
+
+
+def decision_for_frame(frame, starts):
+    index = bisect_right(starts, frame) - 1
+    return starts[index] if index >= 0 else None
+
+
+def traces_in_window(traces, starts, first_frame, last_frame):
+    lower = max(0, bisect_right(starts, first_frame) - 1)
+    upper = bisect_right(starts, last_frame)
+    return [traces[frame] for frame in starts[lower:upper]]

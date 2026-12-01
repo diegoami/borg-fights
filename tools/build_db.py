@@ -29,7 +29,7 @@ def load_rows(connection, directory, table):
                 raise ValueError(f"{path}:{number}: {error}") from error
 
 
-def build(output, inputs):
+def build(output, inputs=None, evidence=None, manifest=None):
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "build.sqlite"
         connection = sqlite3.connect(candidate)
@@ -40,6 +40,11 @@ def build(output, inputs):
                 if inputs is not None:
                     for table in TABLES:
                         load_rows(connection, inputs, table)
+                if evidence is not None:
+                    from import_native import import_native
+
+                    import_native(connection, Path(scratch), evidence, manifest)
+                validate(connection)
             if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("SQLite integrity check failed")
         finally:
@@ -47,9 +52,42 @@ def build(output, inputs):
         os.replace(candidate, output)
 
 
+def validate(connection):
+    if connection.execute("PRAGMA foreign_key_check").fetchone():
+        raise ValueError("foreign key check failed")
+    outside = connection.execute("""
+        SELECT d.fight_id, d.think
+        FROM decision d JOIN fight f USING (fight_id)
+        WHERE d.think < f.first_think OR d.think > f.last_think
+           OR d.engine_turn < f.first_engine_turn
+    """).fetchone()
+    if outside:
+        raise ValueError(f"decision outside fight bounds: {outside}")
+    unsupported = connection.execute("""
+        SELECT f.fight_id
+        FROM fight f JOIN run r USING (run_id)
+        WHERE r.completeness IS NOT NULL AND f.outcome <> 'unresolved'
+          AND NOT EXISTS (
+            SELECT 1 FROM event e
+            WHERE e.fight_id = f.fight_id AND e.assertion = 'engine'
+              AND e.engine_turn = f.outcome_turn
+              AND e.kind = CASE f.outcome WHEN 'won' THEN 'kill'
+                  WHEN 'escaped' THEN 'escape' WHEN 'dead' THEN 'death' END
+          )
+    """).fetchone()
+    if unsupported:
+        raise ValueError(f"terminal outcome without engine evidence: {unsupported[0]}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--inputs", type=Path, help="directory with one JSONL file per table")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--inputs", type=Path, help="directory with one JSONL file per table")
+    mode.add_argument("--pilot", action="store_true", help="build the pinned reference and zoo evidence")
+    parser.add_argument("--cache", type=Path, help="directory for verified evidence downloads")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "evidence/manifest.json")
     args = parser.parse_args()
-    build(args.output, args.inputs)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    evidence = (args.cache or args.output.parent / "evidence") if args.pilot else None
+    build(args.output, args.inputs, evidence, args.manifest)
