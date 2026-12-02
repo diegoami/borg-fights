@@ -25,7 +25,7 @@ def receipts(manifest, cache, artifact_ids, expected_hashes=None):
             with redirect_stdout(sys.stderr):
                 path = evidence.get(artifact_id)
             for line, row in json_rows(path):
-                yield artifact_id, f"{item['original_url']}#L{line}", row
+                yield artifact_id, line, f"{item['original_url']}#L{line}", row
 
 
 def ordinary(database, cache, seed):
@@ -38,13 +38,27 @@ def ordinary(database, cache, seed):
         if not pairs:
             raise ValueError("no recorded ordinary pair matches the requested scope")
         run_ids = {p[column] for p in pairs for column in ("ship_run_id", "off_run_id")}
-        runs = {r["run_id"]: r for r in db.execute("SELECT * FROM zoo917_run_metrics") if r["run_id"] in run_ids}
-        hashes = dict(db.execute("SELECT artifact_id, sha256 FROM artifact WHERE artifact_id IN "
-                                 "('zoo917-cells', 'zoo917-small-cells', 'zoo917-medium-cells')"))
-    needed = {r["receipt_url"] for r in runs.values()}
-    by_url = {url: row for manifest in ORDINARY_MANIFESTS
-              for _, url, row in receipts(manifest, cache, hashes.keys(), hashes) if url in needed}
-    if by_url.keys() != needed:
+        runs = {r["run_id"]: r for r in db.execute("""
+            SELECT m.*, a.artifact_id AS receipt_artifact, a.sha256 AS receipt_sha256
+            FROM zoo917_run_metrics m JOIN run r USING (run_id)
+            JOIN source s ON s.source_id = r.source_receipt JOIN artifact a USING (artifact_id)
+        """) if r["run_id"] in run_ids}
+    if runs.keys() != run_ids:
+        raise ValueError("a recorded ordinary run has no pinned receipt source")
+    needed = {(r["receipt_artifact"], r["receipt_line"]): r["receipt_url"] for r in runs.values()}
+    if len(needed) != len(runs):
+        raise ValueError("multiple ordinary runs reference the same receipt line")
+    hashes = {r["receipt_artifact"]: r["receipt_sha256"] for r in runs.values()}
+    rows_by_receipt = {}
+    for manifest in ORDINARY_MANIFESTS:
+        for artifact, line, url, row in receipts(manifest, cache, hashes.keys(), hashes):
+            key = artifact, line
+            if key not in needed:
+                continue
+            if key in rows_by_receipt or url != needed[key]:
+                raise ValueError(f"{url}: duplicate ordinary receipt or mismatched source link")
+            rows_by_receipt[key] = row
+    if rows_by_receipt.keys() != needed.keys():
         raise ValueError("ordinary receipt lines differ from the database")
     results = []
     for pair in pairs:
@@ -52,7 +66,7 @@ def ordinary(database, cache, seed):
         for arm, field in (("ship", "ship_run_id"), ("off", "off_run_id")):
             run = runs[pair[field]]
             url = run["receipt_url"]
-            row = by_url[url]
+            row = rows_by_receipt[run["receipt_artifact"], run["receipt_line"]]
             with evidence_record(url):
                 if row["seed"] != run["seed"] or not row["profile"].endswith("-" + run["arm"]):
                     raise ValueError(f"{url}: ordinary receipt identity differs")
@@ -83,7 +97,7 @@ def ordinary(database, cache, seed):
 def constructed(cache, seed):
     main, reviewed = "mage-horde-three-arm", "mage-horde-reviewed"
     groups = {main: {}, reviewed: {}}
-    for artifact, url, row in receipts("recall-constructed.json", cache, groups.keys()):
+    for artifact, _, url, row in receipts("recall-constructed.json", cache, groups.keys()):
         with evidence_record(url):
             arm = ARM_NAMES[row["arm"]]
             key = row["seed"], arm
