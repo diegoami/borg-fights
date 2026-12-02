@@ -1,14 +1,39 @@
 """Check that native messages establish the reported #917 effects."""
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from import_zoo917 import evaluate_messages
+from import_zoo917 import CORE, ENGINE, LADDER_BINARY, PROFILE, SOURCE_HASH, TIERS, birth_receipts, evaluate_messages
 from zoo_evidence import Message, State, ordinary_episodes, ordinary_outcome, recall_destination_frame
 
 
 class Zoo917Test(unittest.TestCase):
+    def test_medium_ledger_accepts_complete_births_ending_before_cap(self):
+        start = {"seed": 64, "race": "Human", "character_class": "Warrior"}
+        shared = {
+            "seed": start["seed"], "played_race": start["race"], "played_class": start["character_class"],
+            "suite": "classes-1800-200k-medium", "cap": 200000, "final": {"turn": 700},
+            "outcome": "death", "cause": "poison", "config_error": None, "specimen_ref": CORE,
+            "engine_upstream": ENGINE, "binary_sha256": LADDER_BINARY, "source_sha256": SOURCE_HASH,
+            "evidence": {"complete": True},
+        }
+        arms = [{**shared, "profile": PROFILE + arm} for arm in ("ship", "horde-wait-off")]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "cells.jsonl"
+            with patch.dict(TIERS, {"medium": (0, 1, 1, LADDER_BINARY)}), patch(
+                "import_zoo917.ordinary_roster", return_value=[start]
+            ):
+                path.write_text("\n".join(map(json.dumps, arms)), encoding="utf-8")
+                self.assertEqual(len(birth_receipts(path, "medium")), 2)
+                arms[-1]["played_class"] = "Rogue"
+                path.write_text("\n".join(map(json.dumps, arms)), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "unexpected medium receipt"):
+                    birth_receipts(path, "medium")
+
     def test_arrival_after_same_tick_message_display(self):
         charge = Message(10, 1, 200, "The air about you becomes charged...")
         contact = Message(11, 2, 203, "The orc hits you.", 34)
