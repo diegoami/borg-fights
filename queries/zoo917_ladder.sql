@@ -30,6 +30,8 @@ SELECT scope, min(ordinal) AS first_start, max(ordinal) AS last_start, count(*) 
        sum(observed_fires) AS observed_fires,
        count(*) FILTER (WHERE observed_fires > 0) AS lives_with_observed_fire,
        round(1000.0 * sum(observed_fires) / nullif(sum(dungeon_turns), 0), 6) AS fires_per_1000_turns,
+       round(1000.0 * count(*) FILTER (WHERE observed_fires > 0) / nullif(sum(dungeon_turns), 0), 6)
+           AS first_fires_per_1000_turns,
        NULL AS predicate_true_total, NULL AS hook_reached_total
 FROM cohorts GROUP BY scope
 ORDER BY scope = 'all', min(ordinal);
