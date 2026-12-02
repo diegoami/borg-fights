@@ -3,7 +3,7 @@ WITH coverage AS (
                      WHEN ordinal <= 90 THEN '19–90'
                      ELSE '91–360' END AS tier,
            CASE WHEN s.run_id IS NULL THEN 'missing'
-                WHEN r.trace_complete = 1 AND r.completeness = 'birth_to_cap' THEN 'complete'
+                WHEN r.trace_complete = 1 AND r.completeness IN ('birth_to_cap', 'birth_to_death') THEN 'complete'
                 ELSE 'partial' END AS status
     FROM ordinary_start s LEFT JOIN run r USING (run_id)
 )

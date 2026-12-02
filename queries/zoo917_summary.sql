@@ -2,8 +2,12 @@ WITH fights AS (
     SELECT run_id, count(*) AS fights,
            count(*) FILTER (WHERE outcome = 'won') AS won,
            count(*) FILTER (WHERE outcome = 'escaped') AS escaped,
-           count(*) FILTER (WHERE outcome = 'unresolved') AS unresolved
-    FROM fight GROUP BY run_id
+           count(*) FILTER (WHERE outcome = 'dead') AS dead_fights,
+           count(*) FILTER (WHERE outcome = 'unresolved') AS unresolved,
+           count(*) FILTER (WHERE EXISTS (
+               SELECT 1 FROM ordinary_recall_overlap w WHERE w.fight_id = f.fight_id
+           )) AS recall_overlap_fights
+    FROM fight f GROUP BY run_id
 )
 SELECT m.cohort, m.arm, count(*) AS starts,
        count(*) FILTER (WHERE m.terminal_outcome = 'dead') AS deaths,
@@ -22,7 +26,10 @@ SELECT m.cohort, m.arm, count(*) AS starts,
        round(1000.0 * sum(m.observed_fires) / nullif(sum(m.dungeon_turns), 0), 6) AS observed_fires_per_1000_turns,
        NULL AS predicate_true_total, NULL AS hook_reached_total,
        coalesce(sum(f.fights), 0) AS fights, coalesce(sum(f.won), 0) AS won,
-       coalesce(sum(f.escaped), 0) AS escaped, coalesce(sum(f.unresolved), 0) AS unresolved
+       coalesce(sum(f.escaped), 0) AS escaped, coalesce(sum(f.dead_fights), 0) AS dead_fights,
+       coalesce(sum(f.unresolved), 0) AS unresolved,
+       coalesce(sum(f.recall_overlap_fights), 0) AS recall_overlap_fights,
+       count(*) FILTER (WHERE f.recall_overlap_fights > 0) AS recall_overlap_lives
 FROM zoo917_run_metrics m LEFT JOIN fights f USING (run_id)
 GROUP BY m.cohort, m.arm
 ORDER BY m.cohort, max(m.horde_wait) DESC;

@@ -205,23 +205,28 @@ def report_unclassified_message_types(counts):
           f"{json.dumps(dict(sorted(counts.items())))}", flush=True)
 
 
-def register_ordinary_starts(connection, core=PILOT_CORE):
+def ordinary_roster():
     path = ROOT / "evidence/ordinary-roster.json"
     roster = json.loads(path.read_text())
     starts = roster["starts"]
     if len(starts) != 360 or [start["ordinal"] for start in starts] != list(range(1, 361)):
         raise ValueError(f"{path}: invalid ordinary suite roster")
+    return starts
+
+
+def register_ordinary_starts(connection, core=PILOT_CORE, covered=18):
+    starts = ordinary_roster()
     indexed = {}
     for seed, race, cls, run_id, revision in connection.execute("""
         SELECT seed, race, character_class, run_id, core_commit
-        FROM run WHERE classification = 'ordinary_pilot' AND arm = 'ship'
+        FROM run WHERE classification IN ('ordinary_pilot', 'ordinary_small', 'ordinary_medium') AND arm = 'ship'
     """):
         if revision != core or seed in indexed:
             raise ValueError(f"{run_id}: wrong specimen or repeated ordinary birth")
         indexed[seed] = race, cls, run_id
-    expected = {start["seed"] for start in starts[:18]}
+    expected = {start["seed"] for start in starts[:covered]}
     if indexed.keys() != expected:
-        raise ValueError("the reviewed Zoo pilot does not cover exactly starts 1–18")
+        raise ValueError(f"the Zoo evidence does not cover exactly starts 1–{covered}")
     for start in starts:
         run = indexed.get(start["seed"])
         if run and run[:2] != (start["race"], start["character_class"]):

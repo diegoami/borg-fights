@@ -1,0 +1,223 @@
+{
+  "schema": "borg-fights/source-manifest@1",
+  "artifacts": [
+    {
+      "id": "zoo917-small-cells",
+      "file": "zoo917-small-cells.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/cca4eb521435b336a3034389452b91aa68d3699b/results/reborn-horde-wait-1678-small/46851032963-1/cells.jsonl",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/cca4eb521435b336a3034389452b91aa68d3699b/results/reborn-horde-wait-1678-small/46851032963-1/cells.jsonl",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "77be74b2e4f47cbd1e1246442bbb9c9b0d6ae3a34ff24f42c7348f10a36b32d5",
+      "bytes": 4919979,
+      "completeness": "144 complete ordinary birth receipt rows"
+    },
+    {
+      "id": "zoo917-small-raw-0",
+      "file": "15589072691.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15589072691.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15589072691",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "4c399cca0cb8dcef3a5b3a30eab6da83e9f5867da6933b06610956db928cce56",
+      "bytes": 135497456,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-small-raw-1",
+      "file": "15590072090.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15590072090.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15590072090",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "a80332c965f0f2e05c84c2d456d367e9b5765211dbb57851ec9a55ac3393ea83",
+      "bytes": 118056370,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-small-raw-2",
+      "file": "15588837218.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15588837218.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15588837218",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "8ec76e609e647ec0de8a5ccdaddf83e272a4bbe7aa86e209a4dce680aada441d",
+      "bytes": 103626386,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-small-raw-3",
+      "file": "15589546619.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15589546619.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15589546619",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "17521bcf00e9301791cdee2491a032be1cc58fe6659e795673defb352efdb964",
+      "bytes": 137974574,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-small-raw-4",
+      "file": "15589418724.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15589418724.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15589418724",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "eb81ac3ab8a1b347b722e6916b4d22ebf23fcd1d78188a6920f838cafa743ff3",
+      "bytes": 128492807,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-small-raw-5",
+      "file": "15589097423.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15589097423.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46851032963/artifacts/15589097423",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "31875666f5343f278e6101bcbe8026d1cedab9e967ff7e91680277f2e9c45709",
+      "bytes": 110624213,
+      "completeness": "original small workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-cells",
+      "file": "zoo917-medium-cells.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-zoo/cca4eb521435b336a3034389452b91aa68d3699b/results/reborn-horde-wait-1678-medium/46853216686-1/cells.jsonl",
+      "original_url": "https://github.com/diegoami/borg-zoo/blob/cca4eb521435b336a3034389452b91aa68d3699b/results/reborn-horde-wait-1678-medium/46853216686-1/cells.jsonl",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "a214b46a05af9070f2d7a87e91a0c470c09a2fd208225ba87d1a4101eb25cedd",
+      "bytes": 18468019,
+      "completeness": "540 complete ordinary birth receipt rows"
+    },
+    {
+      "id": "zoo917-medium-raw-0",
+      "file": "15591266588.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591266588.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591266588",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "b8eee1617c0452f281590b6ecf0053a62abb9651872d2864feb367e83374e364",
+      "bytes": 251530061,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-1",
+      "file": "15591681189.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591681189.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591681189",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "56f43773de6563fad509926ebc31aa59cfb3f58257f886ceedb4cd6f9beaa8ec",
+      "bytes": 236652295,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-2",
+      "file": "15591315539.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591315539.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591315539",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "40e73d80e7b84c1d52596c6ba00480f41a0c31e936702b6486c4a758186d383c",
+      "bytes": 200954167,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-3",
+      "file": "15591290331.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591290331.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591290331",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "e7a104953d4db3c7affbd7f9a71aad9aa1eb9698ec30b1bad650a2a53806e94d",
+      "bytes": 254536648,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-4",
+      "file": "15590473088.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15590473088.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15590473088",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "9c703a7cd98fdac81fd30b0813c9b061d0cd65eedeb8e9577ffe99200a9ea9ab",
+      "bytes": 213220267,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-5",
+      "file": "15590158098.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15590158098.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15590158098",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "af3bf98751ea7ce5b9a66015ed42fb3b6ebdfa85386ef748d7686d904b92fe47",
+      "bytes": 198881279,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-6",
+      "file": "15591350551.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591350551.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591350551",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "56aa417fe1b034ac400bd2d83add8df23bbfeeb8a9a23e0a2a15a3e8e9cfba67",
+      "bytes": 251535903,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-7",
+      "file": "15591080354.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591080354.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591080354",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "f4df57bee7b7252ab49edf1584ca75f5215eee1a1f8478512e65aa78aff636b3",
+      "bytes": 236672043,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-8",
+      "file": "15591221041.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591221041.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591221041",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "38f57629a0cd2ba071652d985b8c4b14b7cd103f5540cdca62145a028d1cd0ae",
+      "bytes": 200852115,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-9",
+      "file": "15590887654.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15590887654.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15590887654",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "1a3ecc01829c08c3bb824ccd223a1a0262eefaeab096f27ea998fa91f45a43a3",
+      "bytes": 254530777,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-10",
+      "file": "15588744550.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15588744550.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15588744550",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "f3e39f24e4eca64cf66a3a11a8fca421667235c8b4544a2355effdf8cea1d86d",
+      "bytes": 213090691,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    },
+    {
+      "id": "zoo917-medium-raw-11",
+      "file": "15591047158.zip",
+      "url": "https://media.githubusercontent.com/media/diegoami/borg-fights/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76/15591047158.zip",
+      "original_url": "https://github.com/diegoami/borg-zoo/actions/runs/46853216686/artifacts/15591047158",
+      "revision": "cca4eb521435b336a3034389452b91aa68d3699b",
+      "sha256": "f7f58820d36af9ab6e8f6355debf2cd82d9829fcdfcfb45041a657100254b8a2",
+      "bytes": 198861370,
+      "completeness": "original medium workflow ZIP with native tar archive",
+      "mirror": true
+    }
+  ]
+}

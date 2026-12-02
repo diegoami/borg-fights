@@ -32,7 +32,7 @@ CREATE TABLE run (
     character_class TEXT,
     race TEXT,
     trace_complete INTEGER NOT NULL CHECK (trace_complete IN (0, 1)),
-    completeness TEXT CHECK (completeness IN ('birth_to_cap', 'terminal_excerpt', 'smoke_complete', 'reload_summary', 'selected_save_to_cap', 'constructed_summary')),
+    completeness TEXT CHECK (completeness IN ('birth_to_cap', 'birth_to_death', 'terminal_excerpt', 'smoke_complete', 'reload_summary', 'selected_save_to_cap', 'constructed_summary')),
     terminal_turn INTEGER CHECK (terminal_turn >= 0),
     terminal_outcome TEXT CHECK (terminal_outcome IN ('alive_at_cap', 'dead', 'stopped')),
     trace_rows INTEGER CHECK (trace_rows >= 0),
