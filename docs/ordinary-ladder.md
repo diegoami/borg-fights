@@ -14,6 +14,8 @@ python3 tools/query_db.py build/fights-zoo917-ladder.sqlite queries/ordinary_mis
 
 The [pilot manifest](../evidence/zoo-917.json) and [continuation manifest](../evidence/zoos-922-923.json) pin the ledgers and original Actions archives by SHA-256. The build downloads about 3.7 GB and verifies the hashes of all indexed archive members against the receipts. Use `--cache DIRECTORY` for a prepopulated evidence cache. The importer stages one continuation shard at a time and publishes the SQLite database only after validation.
 
+In ladder mode, `--manifest PATH` selects the continuation manifest for Zoo #922 and #923. The ladder always reads Zoo #917 and its selected-save inputs from the versioned pilot manifest so every ladder build starts with the same qualified baseline. In standalone `--zoo-917` mode, `--manifest PATH` selects the pilot inputs.
+
 The continuation tiers use the same source, engine and effective profiles as the pilot. Their single binary has SHA-256 `bfb64cbf131d58cbd3bc4dfc517f3b01fc1bb55c31dfdbe167df81e09fdf5ff5`. Zoo replayed both sanity births in both arms on that binary and matched the pilot key hashes. The importer verifies each tier’s expected binary and all four play-stream hashes within each pair. The database preserves each arm’s source paths. [Zoo gate and replay check](https://github.com/diegoami/borg-zoo/issues/923#issuecomment-7341290374) · [Retained continuation evidence](https://github.com/diegoami/borg-fights/tree/f37b9d47a66f15b5d407a36f0e0da8d72cfebe76)
 
 ## Ordinary coverage
