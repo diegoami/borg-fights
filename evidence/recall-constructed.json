@@ -1,0 +1,25 @@
+{
+  "schema": "borg-fights/source-manifest@1",
+  "artifacts": [
+    {
+      "id": "mage-horde-three-arm",
+      "file": "recall-constructed-three-arm.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/7cc27a3d33ff9545fc0a41cf546d779a5be6b33e/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results-horde-wait.jsonl",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/7cc27a3d33ff9545fc0a41cf546d779a5be6b33e/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results-horde-wait.jsonl",
+      "revision": "7cc27a3d33ff9545fc0a41cf546d779a5be6b33e",
+      "sha256": "b7452a3badb8d2fc04e04d8a2cf6bf23401bf2215c345dd7c223107cb17b14b4",
+      "bytes": 25355,
+      "completeness": "150 constructed terminal summary rows"
+    },
+    {
+      "id": "mage-horde-reviewed",
+      "file": "recall-constructed-reviewed.jsonl",
+      "url": "https://raw.githubusercontent.com/diegoami/borg-cemetery/7cc27a3d33ff9545fc0a41cf546d779a5be6b33e/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results-horde-wait-8d643193.jsonl",
+      "original_url": "https://github.com/diegoami/borg-cemetery/blob/7cc27a3d33ff9545fc0a41cf546d779a5be6b33e/incidents/2026-12-01-watch-gnome-mage-snaga-2710105/counterfactual/results-horde-wait-8d643193.jsonl",
+      "revision": "7cc27a3d33ff9545fc0a41cf546d779a5be6b33e",
+      "sha256": "98c362cd120b74b19d08ad224e7c942e172d383fad903314d8dd714c5eba3b8b",
+      "bytes": 8378,
+      "completeness": "50 constructed terminal summaries from the reviewed narrow arm"
+    }
+  ]
+}
