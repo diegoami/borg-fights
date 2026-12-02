@@ -1,6 +1,6 @@
 # Measure a proposed rule at its actual position in the decision order
 
-The [Zoo #917 paired pilot](../docs/zoo917.md) supplies a verified zero-activation ordinary baseline and a separate selected-save baseline. The trace lacks the per-think inputs and hook disposition needed for a predicate census.
+The [360-start Track P library](../docs/ordinary-ladder.md) supplies a verified zero-activation ordinary baseline and retains the selected-save baseline separately. The trace lacks the per-think inputs and hook disposition needed for a predicate census.
 
 Use the narrow pending-Recall horde rule as the first worked example. Evaluate a predicate against unchanged shipped decisions. Count condition true, hook reached, and action changed separately; retain unknowns.
 

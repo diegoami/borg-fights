@@ -134,6 +134,8 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
 
     starts = sorted(traces)
     waits = list(completed_recall_waits(messages)) if expanded else []
+    used_starts = set()
+    used_thinks = set()
     for episode, terminal in ordinary_episodes(messages, states, reserved, terminal_turn, report_unconfirmed_exit,
                                                expanded=expanded, delayed_recall=delayed_recall,
                                                unclassified_types=unclassified_types):
@@ -145,15 +147,21 @@ def add_ordinary(connection, run_id, sources, messages, states, traces, reserved
         encounter_traces = [
             trace for trace in traces_in_window(traces, starts, first.frame, last.frame)
             if states[trace[2]].visit == state.visit and trace[3] >= first.frame
+            and trace[1]["think"] not in used_thinks
         ]
+        used_thinks.update(trace[1]["think"] for trace in encounter_traces)
         first_think = encounter_traces[0][1]["think"] if encounter_traces else None
         last_think = encounter_traces[-1][1]["think"] if encounter_traces else None
         fight_id = f"{run_id}/v{state.visit}/k{first.frame}"
+        start_message_line = first.line if fight_id in used_starts else None
+        used_starts.add(fight_id)
+        if start_message_line is not None:
+            fight_id += f"/m{start_message_line}"
         escape = None
         if outcome == "escaped":
             escape = "recall" if "yanked" in last.text else "stairs"
         insert(connection, "fight", fight_id=fight_id, run_id=run_id, level_visit=state.visit,
-               first_frame=first.frame, last_frame=last.frame, first_think=first_think,
+               first_frame=first.frame, start_message_line=start_message_line, last_frame=last.frame, first_think=first_think,
                last_think=last_think, first_engine_turn=min(first.turn, encounter_traces[0][1]["turn"])
                if encounter_traces else first.turn, outcome_turn=outcome_turn, depth=state.depth,
                character_level=state.level, outcome=outcome, escape_method=escape,
@@ -205,23 +213,28 @@ def report_unclassified_message_types(counts):
           f"{json.dumps(dict(sorted(counts.items())))}", flush=True)
 
 
-def register_ordinary_starts(connection, core=PILOT_CORE):
+def ordinary_roster():
     path = ROOT / "evidence/ordinary-roster.json"
     roster = json.loads(path.read_text())
     starts = roster["starts"]
     if len(starts) != 360 or [start["ordinal"] for start in starts] != list(range(1, 361)):
         raise ValueError(f"{path}: invalid ordinary suite roster")
+    return starts
+
+
+def register_ordinary_starts(connection, core=PILOT_CORE, covered=18):
+    starts = ordinary_roster()
     indexed = {}
     for seed, race, cls, run_id, revision in connection.execute("""
         SELECT seed, race, character_class, run_id, core_commit
-        FROM run WHERE classification = 'ordinary_pilot' AND arm = 'ship'
+        FROM run WHERE classification IN ('ordinary_pilot', 'ordinary_small', 'ordinary_medium') AND arm = 'ship'
     """):
         if revision != core or seed in indexed:
             raise ValueError(f"{run_id}: wrong specimen or repeated ordinary birth")
         indexed[seed] = race, cls, run_id
-    expected = {start["seed"] for start in starts[:18]}
+    expected = {start["seed"] for start in starts[:covered]}
     if indexed.keys() != expected:
-        raise ValueError("the reviewed Zoo pilot does not cover exactly starts 1–18")
+        raise ValueError(f"the Zoo evidence does not cover exactly starts 1–{covered}")
     for start in starts:
         run = indexed.get(start["seed"])
         if run and run[:2] != (start["race"], start["character_class"]):

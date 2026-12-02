@@ -29,25 +29,25 @@ def load_rows(connection, directory, table):
                 raise ValueError(f"{path}:{number}: {error}") from error
 
 
-def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=False, zoo917=False):
+def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=False, zoo917=False, ladder=False):
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "build.sqlite"
         connection = sqlite3.connect(candidate)
         try:
             connection.execute("PRAGMA foreign_keys = ON")
             connection.executescript((ROOT / "db/schema.sql").read_text(encoding="utf-8"))
-            if expanded_ordinary or zoo917:
+            if expanded_ordinary or zoo917 or ladder:
                 connection.executescript((ROOT / "db/ordinary_schema.sql").read_text(encoding="utf-8"))
-            if zoo917:
+            if zoo917 or ladder:
                 connection.executescript((ROOT / "db/zoo917_schema.sql").read_text(encoding="utf-8"))
             with connection:
                 if inputs is not None:
                     for table in TABLES:
                         load_rows(connection, inputs, table)
-                if zoo917:
+                if zoo917 or ladder:
                     from import_zoo917 import import_zoo917
 
-                    import_zoo917(connection, Path(scratch), evidence, manifest)
+                    import_zoo917(connection, Path(scratch), evidence, manifest, ladder=ladder)
                 elif evidence is not None:
                     from import_native import import_native
 
@@ -94,6 +94,7 @@ if __name__ == "__main__":
     mode.add_argument("--inputs", type=Path, help="directory with one JSONL file per table")
     mode.add_argument("--pilot", action="store_true", help="build the pinned reference and zoo evidence")
     mode.add_argument("--zoo-917", action="store_true", dest="zoo917", help="build the paired Track P Zoo #917 evidence")
+    mode.add_argument("--zoo-917-ladder", action="store_true", dest="ladder", help="include Zoo #922 and #923 for all 360 births")
     parser.add_argument("--ordinary-v2", action="store_true", help="use expanded ordinary encounter detection with --pilot")
     parser.add_argument("--cache", type=Path, help="directory for verified evidence downloads")
     parser.add_argument("--manifest", type=Path, help="override the selected evidence manifest")
@@ -101,6 +102,7 @@ if __name__ == "__main__":
     if args.ordinary_v2 and not args.pilot:
         parser.error("--ordinary-v2 requires --pilot")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    evidence = (args.cache or args.output.parent / "evidence") if args.pilot or args.zoo917 else None
-    manifest = args.manifest or ROOT / "evidence" / ("zoo-917.json" if args.zoo917 else "manifest.json")
-    build(args.output, args.inputs, evidence, manifest, args.ordinary_v2, args.zoo917)
+    evidence = (args.cache or args.output.parent / "evidence") if args.pilot or args.zoo917 or args.ladder else None
+    manifest_name = "zoo-917.json" if args.zoo917 else "zoos-922-923.json" if args.ladder else "manifest.json"
+    manifest = args.manifest or ROOT / "evidence" / manifest_name
+    build(args.output, args.inputs, evidence, manifest, args.ordinary_v2, args.zoo917, args.ladder)

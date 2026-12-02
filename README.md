@@ -31,6 +31,7 @@ Run the original empty build with `python3 tools/build_db.py build/empty.sqlite`
 - [Coverage and evidence mapping](docs/coverage.md) defines the ordinary encounter boundaries and documents evidence gaps.
 - [Expanded ordinary-play index](docs/ordinary-cohort.md) gives class and depth coverage, the 360-start roster, and the evidence needed for the next tier.
 - [Zoo #917 paired pilot](docs/zoo917.md) covers the shipped Recall-horde switch and its off twin from ordinary births and selected dungeon saves.
+- [360-start Track P library](docs/ordinary-ladder.md) adds both ordinary continuation tiers and gives the full build and coverage queries.
 - [Five late-game saves](docs/checkpoints.md) records the native load and reconstruction checks.
 - [Versioned SQLite and evidence assets](https://github.com/diegoami/borg-fights/releases/tag/fight-library-v0.1.0) links to the versioned Git LFS evidence snapshot. Zoo and Cemetery own the original records.
 
