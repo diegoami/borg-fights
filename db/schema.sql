@@ -77,6 +77,7 @@ CREATE TABLE fight (
     first_engine_turn INTEGER,
     outcome_turn INTEGER CHECK (outcome_turn >= first_engine_turn),
     first_frame INTEGER,
+    start_message_line INTEGER CHECK (start_message_line > 0),
     last_frame INTEGER CHECK (last_frame >= first_frame),
     reference_case TEXT,
     boundary TEXT,
@@ -90,9 +91,11 @@ CREATE TABLE fight (
     checkpoint_think INTEGER,
     CHECK (outcome = 'escaped' OR escape_method IS NULL),
     CHECK (checkpoint_think IS NULL OR checkpoint_think <= first_think),
-    UNIQUE (run_id, level_visit, first_frame),
     FOREIGN KEY (run_id, checkpoint_think) REFERENCES checkpoint (run_id, think)
 );
+
+CREATE UNIQUE INDEX observed_fight_start
+    ON fight(run_id, level_visit, first_frame, coalesce(start_message_line, 0)) WHERE first_frame IS NOT NULL;
 
 CREATE TABLE decision (
     fight_id TEXT NOT NULL REFERENCES fight,

@@ -1,14 +1,29 @@
 """Regression cases for native combat and flight evidence."""
 from collections import Counter
 from pathlib import Path
+import sqlite3
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from import_native import add_ordinary
 from zoo_evidence import Message, State, completed_recall_waits, contact, ordinary_episodes, ordinary_outcome
 
 
 class OrdinaryEvidenceTest(unittest.TestCase):
+    def test_distinct_engine_turns_can_begin_fights_on_one_key_frame(self):
+        state = State("85,29", 1, 8, 1194, 190681, "")
+        messages = [Message(41782, 1, 190686, "The floating eye gazes at you.", 47),
+                    Message(41784, 1, 190720, "The wild dog misses you.", 34)]
+        root = Path(__file__).resolve().parents[1]
+        with sqlite3.connect(":memory:") as db:
+            for name in ("schema.sql", "ordinary_schema.sql"):
+                db.executescript((root / "db" / name).read_text(encoding="utf-8"))
+            add_ordinary(db, "run", {"messages": ("source", None)}, messages, [None, state], {}, range(0),
+                         200000, expanded=True)
+            actual = db.execute("SELECT fight_id, first_engine_turn, start_message_line FROM fight ORDER BY fight_id")
+            self.assertEqual(actual.fetchall(), [("run/v1194/k1", 190686, None), ("run/v1194/k1/m41784", 190720, 41784)])
+
     def test_audit_counts_only_unclassified_engine_messages_in_scanned_dungeon_frames(self):
         town = State("1,1", 0, 1, 0, 10, "")
         dungeon = State("1,1", 2, 1, 1, 20, "")
