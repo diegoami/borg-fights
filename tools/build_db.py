@@ -29,7 +29,8 @@ def load_rows(connection, directory, table):
                 raise ValueError(f"{path}:{number}: {error}") from error
 
 
-def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=False, zoo917=False, ladder=False):
+def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=False,
+          zoo917=False, ladder=False, observation_manifest=None, observation_cache=None):
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         candidate = Path(scratch) / "build.sqlite"
         connection = sqlite3.connect(candidate)
@@ -40,6 +41,7 @@ def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=F
                 connection.executescript((ROOT / "db/ordinary_schema.sql").read_text(encoding="utf-8"))
             if zoo917 or ladder:
                 connection.executescript((ROOT / "db/zoo917_schema.sql").read_text(encoding="utf-8"))
+            connection.executescript((ROOT / "db/observation_schema.sql").read_text(encoding="utf-8"))
             with connection:
                 if inputs is not None:
                     for table in TABLES:
@@ -52,6 +54,11 @@ def build(output, inputs=None, evidence=None, manifest=None, expanded_ordinary=F
                     from import_native import import_native
 
                     import_native(connection, Path(scratch), evidence, manifest, expanded_ordinary)
+                if observation_manifest is not None:
+                    from import_observations import import_observations
+
+                    import_observations(connection, observation_manifest,
+                                        observation_cache or evidence or output.parent / "evidence")
                 validate(connection)
             if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("SQLite integrity check failed")
@@ -98,6 +105,8 @@ if __name__ == "__main__":
     parser.add_argument("--ordinary-v2", action="store_true", help="use expanded ordinary encounter detection with --pilot")
     parser.add_argument("--cache", type=Path, help="directory for verified evidence downloads")
     parser.add_argument("--manifest", type=Path, help="override the selected evidence manifest")
+    parser.add_argument("--observation-manifest", type=Path,
+                        help="additional manifest of pinned fight-observation@1 JSONL")
     args = parser.parse_args()
     if args.ordinary_v2 and not args.pilot:
         parser.error("--ordinary-v2 requires --pilot")
@@ -105,4 +114,5 @@ if __name__ == "__main__":
     evidence = (args.cache or args.output.parent / "evidence") if args.pilot or args.zoo917 or args.ladder else None
     manifest_name = "zoo-917.json" if args.zoo917 else "zoos-922-923.json" if args.ladder else "manifest.json"
     manifest = args.manifest or ROOT / "evidence" / manifest_name
-    build(args.output, args.inputs, evidence, manifest, args.ordinary_v2, args.zoo917, args.ladder)
+    build(args.output, args.inputs, evidence, manifest, args.ordinary_v2, args.zoo917, args.ladder,
+          observation_manifest=args.observation_manifest, observation_cache=args.cache)
