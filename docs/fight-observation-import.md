@@ -2,6 +2,8 @@
 
 The library accepts `borg-fights/fight-observation@1` JSONL sidecars after indexing the original runs. The sidecar schema belongs to the library. It can carry normalized records from a native core trace or engine capture, with their original provenance in the artifact manifest and in relevant nested records. Integration with a native producer awaits a pinned fixture for its wire format. [Producer contract and tasks](fight-observation-contract.md)
 
+SQLite `PRAGMA user_version` is 5 whenever the observation table and views are present. This includes empty builds and historical builds with zero observation rows.
+
 Build a historical library and inspect the new coverage queries with:
 
 ```sh
@@ -22,12 +24,12 @@ Each line has `schema`, `run_id`, `fight_id`, `think` and `engine_turn`. The las
 | `candidates` | Array of responses considered, with `kind`, an optional boolean or null `eligible`, and the ordered check links, original scores and units available in the producer evidence. Kinds are `attack`, `defence`, `heal`, `cure` and `escape`. |
 | `available_responses`, `availability_complete` | Array of responses at the pre-action snapshot, with `kind`, optional boolean or null `eligible`, and the stack units, charges and constraints that were observed. The boolean flag reports whether the snapshot covers all relevant options. |
 | `prediction` | Object with `model`, positive integer `horizon` and `horizon_unit`. Include `predicted_hp_loss` only for an original estimate in HP over that horizon. Preserve any native danger score and its score family, and other estimates the source provides. Use `engine_ticks` when the horizon is in engine ticks. |
-| `hp_window` | Object with `start_turn` equal to `engine_turn`, and boolean `complete`. A complete observation needs `end_turn`, `end_boundary` (`next_think` or `terminal_event`) and integer `hp_before` and `hp_after`. Optional `hp_lost` and `hp_gained` are gross nonnegative integer HP amounts. Include the engine record positions that establish the endpoints and gross amounts. |
+| `hp_window` | Object with `start_turn` equal to `engine_turn`, and boolean `complete`. A complete observation needs `end_turn`, `end_boundary` (`next_think` or `terminal_event`) and integer `hp_before` and `hp_after`. Optional `hp_lost` and `hp_gained` are gross nonnegative integer HP amounts. Use optional `start_ref` and `end_ref` strings for the endpoint records and an optional `hp_event_refs` array of strings for the records behind the gross amounts. Each string locates a record in pinned engine evidence, for example by artifact member and one-based line or by artifact and native event ID. |
 | `commands`, `monster_events` | Arrays of command receipts and monster observations as defined in the producer contract. Retain their native order, identities, units and source positions when observed. |
 
 Omit a field or use JSON null where its value is unknown. A completeness flag can be false to report partial capture or null for unknown capture coverage. A positive observation can be used from a partial list. A known negative requires complete coverage and no relevant unknown result. For example, an empty checked list proves there were no declines only with `checks_complete: true`.
 
-The parser verifies the fields used for query alignment and coverage. The detailed producer-specific keys in candidate, command and monster records are retained for review. The normalized importer does not infer a native link or replay a command. A bad record, source hash or duplicate decision rejects the build and leaves an existing database usable.
+The parser verifies the fields used for query alignment and coverage. HP window references and detailed producer-specific keys in candidate, command and monster records are retained for review. The normalized importer does not infer a native link or replay a command. A bad record, source hash or duplicate decision rejects the build and leaves an existing database usable.
 
 ## Query coverage
 

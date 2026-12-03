@@ -101,8 +101,10 @@ class ObservationTest(unittest.TestCase):
                       "predicted_hp_loss": 7, "native_score": 30}
         window = {"start_turn": 101, "end_turn": 103, "complete": True, "hp_before": 15,
                   "hp_after": 12, "hp_lost": 5, "hp_gained": 2, "end_boundary": "next_think"}
+        references = {"start_ref": "frames.jsonl:7", "end_ref": "frames.jsonl:10",
+                      "hp_event_refs": ["events.jsonl:4", "events.jsonl:5"]}
         self.write_manifest(
-            self.record("a", 1, prediction=prediction, hp_window=window),
+            self.record("a", 1, prediction=prediction, hp_window={**window, **references}),
             self.record("a", 2, prediction=prediction, hp_window={
                 **window, "start_turn": 103, "end_turn": 106, "hp_after": 8, "hp_lost": 9,
             }),
@@ -124,6 +126,8 @@ class ObservationTest(unittest.TestCase):
         self.assertEqual(model["comparable_thinks"], 1)
         self.assertEqual(model["mean_comparable_observed_hp_lost"], 5)
         self.assertEqual(model["mean_absolute_hp_error"], 2)
+        observed, _ = self.query("turns", fight="a")
+        self.assertEqual(json.loads(observed["hp_window"]), {**window, **references})
 
     def test_terminal_frame_bounds_same_tick_decisions(self):
         self.build()
