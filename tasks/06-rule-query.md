@@ -10,4 +10,4 @@ Use the narrow pending-Recall horde rule as the first worked example. Evaluate a
 - Compare ship, narrow horde-wait, and the global #603 override on paired starts using pinned settings. Keep rank-winning area attacks distinct from merely available area attacks. Report new deaths, rescues, cures, town turns and max CL/DL.
 - Require explicit match evidence for a control combat win. After arms diverge, report control survival, escape and censoring separately. Demonstrate using the Fang pair.
 
-Depends on the importer, trace coverage and ordinary cohorts. [Review on false alarms](https://github.com/diegoami/borg-reborn-rs/pull/1679#issuecomment-7312121464)
+Depends on the importer, trace coverage and ordinary cohorts. [Review on false alarms](https://github.com/diegoami/Parametrized-Borg/pull/1679#issuecomment-7312121464)

@@ -8,4 +8,4 @@ Establish three hand-reviewed examples against which the database can be checked
 - Distinguish the queued Recall from the disabled scroll's effect. Distinguish the Fang control's stair escape from a combat win. Preserve the Mage's fresh-memory reload as a separate observation.
 - Explicitly mark missing evidence. Each case should be readable without building the database.
 
-[Death investigation](https://github.com/diegoami/borg-reborn-rs/issues/1677) · [Kobold smoke](https://github.com/diegoami/borg-reborn-rs/pull/1689) · [Fang pair](https://github.com/diegoami/borg-zoo/issues/904#issuecomment-7316159751)
+[Death investigation](https://github.com/diegoami/Parametrized-Borg/issues/1677) · [Kobold smoke](https://github.com/diegoami/Parametrized-Borg/pull/1689) · [Fang pair](https://github.com/diegoami/borg-zoo/issues/904#issuecomment-7316159751)

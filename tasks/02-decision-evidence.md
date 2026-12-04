@@ -8,4 +8,4 @@ Use the three reference fights to map existing trace fields and messages to evid
 - Document unobserved values and untraceable branches. Specify minimal observation-only instrumentation in the core for remaining gaps; verify identical key streams and outcomes with tracing enabled and disabled.
 - Record run completeness and terminal windows. A death tail cannot supply a full-life denominator.
 
-[Core trace contract](https://github.com/diegoami/borg-reborn-rs/blob/e1ce74903424b381a5d49f08bb1416b036204fb7/docs/CORE-TRACE.md#L10-L47)
+[Core trace contract](https://github.com/diegoami/Parametrized-Borg/blob/e1ce74903424b381a5d49f08bb1416b036204fb7/docs/CORE-TRACE.md#L10-L47)
